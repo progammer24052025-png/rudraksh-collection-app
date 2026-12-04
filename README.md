@@ -1,6 +1,13 @@
 # Rudraksh Collection
 
-A production-ready children's clothing storefront and admin console.
+A production-ready clothing storefront and admin console for a family store in Vadodara (men, women & kids).
+
+**[Live demo →](https://rudraksh-collection-app-beta.vercel.app)**
+
+<p>
+  <img src="docs/screenshot-desktop.jpg" alt="Rudraksh Collection home page on desktop" width="72%">
+  <img src="docs/screenshot-mobile.jpg" alt="Rudraksh Collection home page on mobile" width="22%">
+</p>
 
 - **Framework:** Next.js 16 (App Router, Turbopack)
 - **Auth:** Firebase Authentication — phone OTP, Google, and email/password for staff
