@@ -233,6 +233,10 @@ export interface StoreSettings {
   announcement?: string;
   /** The owner's own note beside "Today at the counter" on the home page. */
   counterNote?: string;
+  /** The owner's own words for the Our Story page, in their voice. */
+  storyNote?: string;
+  /** The year the shop opened, if the owner has saved it. */
+  foundedYear?: string;
   gstin?: string;
   pan?: string;
   cin?: string;

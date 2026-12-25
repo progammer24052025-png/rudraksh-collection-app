@@ -37,6 +37,8 @@ type FormState = Required<
     | "instagram"
     | "announcement"
     | "counterNote"
+    | "storyNote"
+    | "foundedYear"
   >
 > & {
   freeShippingThreshold: string;
@@ -78,6 +80,8 @@ const DEFAULTS: FormState = {
   instagram: storeConfig.instagram,
   announcement: "",
   counterNote: "",
+  storyNote: "",
+  foundedYear: "",
   freeShippingThreshold: String(storeConfig.freeShippingThreshold),
   shippingFee: String(storeConfig.shippingFee),
   codAvailable: storeConfig.codAvailable,
@@ -215,6 +219,8 @@ export default function AdminSettingsPage() {
         instagram: form.instagram.trim(),
         announcement: form.announcement.trim(),
         counterNote: form.counterNote.trim(),
+        storyNote: form.storyNote.trim(),
+        foundedYear: /^\d{4}$/.test(form.foundedYear.trim()) ? form.foundedYear.trim() : "",
         freeShippingThreshold: Number(form.freeShippingThreshold) || 0,
         shippingFee: Number(form.shippingFee) || 0,
         codAvailable: form.codAvailable,
@@ -549,6 +555,27 @@ export default function AdminSettingsPage() {
             <p className="text-xs text-muted-foreground">
               Shown beside “Today at the counter”, signed with the shop&apos;s name. Leave it empty and no note is shown.
             </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
+            <div className="space-y-2">
+              <Label>Your story, in your own words (optional)</Label>
+              <Textarea
+                rows={4}
+                maxLength={700}
+                value={form.storyNote}
+                onChange={(event) => setForm({ ...form, storyNote: event.target.value })}
+                placeholder="How the shop began, who runs the counter, what you care about when you choose clothes."
+              />
+              <p className="text-xs text-muted-foreground">
+                Shown on the Our Story page as a letter from you, signed with the shop&apos;s name. Leave it empty and no letter is shown.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label>Year the shop opened</Label>
+              <Input inputMode="numeric" maxLength={4} value={form.foundedYear} onChange={(event) => setForm({ ...form, foundedYear: event.target.value })} placeholder="e.g. 2015" />
+              <p className="text-xs text-muted-foreground">Optional. Shows as “Since …”.</p>
+            </div>
           </div>
 
           <div className="grid gap-4 border-t border-border pt-6 sm:grid-cols-2">

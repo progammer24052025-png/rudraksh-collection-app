@@ -14,6 +14,8 @@ export type ResolvedStore = typeof storeConfig & {
   announcement: string;
   /** The owner's note beside "Today at the counter", when saved. */
   counterNote?: string;
+  storyNote?: string;
+  foundedYear?: string;
   isLive: boolean;
   supportEmail: string;
   supportPhone: string;

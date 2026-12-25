@@ -9,6 +9,7 @@ import { fetchBrands } from "@/lib/firebase";
 import type { Brand } from "@/lib/types";
 import { motion } from "framer-motion";
 import { BrandLogoBadge } from "@/components/brand-logo-badge";
+import { BrandHoneycomb } from "@/components/brand-honeycomb";
 
 const FALLBACK: Brand[] = fallbackBrands.map((brand) => ({
   id: brand.slug,
@@ -53,6 +54,13 @@ export default function BrandsPage() {
             </p>
           </div>
 
+          {ready && brands.length > 2 && (
+            <section aria-label="Brand honeycomb" className="mb-16">
+              <BrandHoneycomb brands={brands} />
+            </section>
+          )}
+
+          <h2 className="mb-6 font-serif text-2xl font-medium">Every brand, one by one</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {brands.map((brand, idx) => (
               <motion.div
