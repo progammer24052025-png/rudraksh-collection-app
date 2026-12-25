@@ -28,6 +28,8 @@ export const FESTIVALS: Record<FestivalId, Festival> = {
 
 /** [festival, first day, last day] as YYYY-MM-DD, inclusive. */
 const DATED: [FestivalId, string, string][] = [
+  // This season the owner started Uttarayan early, straight after Christmas.
+  ["uttarayan", "2026-12-25", "2027-01-16"],
   ["holi", "2027-03-15", "2027-03-23"],
   ["navratri", "2027-09-27", "2027-10-10"],
   ["diwali", "2027-10-20", "2027-11-02"],
