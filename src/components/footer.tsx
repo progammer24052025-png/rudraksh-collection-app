@@ -177,7 +177,7 @@ export function Footer() {
             <p className="text-sm text-primary-foreground/70">
               &copy; {new Date().getFullYear()} {store.name}. All rights reserved.
             </p>
-            {uttarayan && <p className="font-serif text-[15px] italic text-[#fde68a]">Kai po che! Happy Uttarayan from {store.city}.</p>}
+            {uttarayan && <p className="font-serif text-[15px] italic text-[#fde68a]">Kai po che! Happy Uttarayan from {store.name}.</p>}
             <div className="flex flex-wrap justify-center gap-5 text-sm">
               <Link href="/privacy" className="text-primary-foreground/70 transition-colors hover:text-brass">Privacy</Link>
               <Link href="/terms" className="text-primary-foreground/70 transition-colors hover:text-brass">Terms</Link>
