@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 
 import Image from "@/components/store-image";
 import { FestivalDecor } from "@/components/ui/festival-decor";
+import { Kite } from "@/components/festival-sky";
 import { Button } from "@/components/ui/button";
 import { isBannerLive, subscribeBanners } from "@/lib/firebase";
 import type { Festival } from "@/lib/festivals";
@@ -62,6 +63,7 @@ export function FestivalStage({ festival, products }: { festival: Festival; prod
     return () => window.clearTimeout(timer);
   }, [count, paused, userPaused, active]);
 
+  const sky = festival.id === "uttarayan";
   const go = (step: number) => setIndex((value) => (value + step + count) % count);
 
   return (
@@ -74,21 +76,26 @@ export function FestivalStage({ festival, products }: { festival: Festival; prod
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={(event) => !event.currentTarget.contains(event.relatedTarget as Node) && setPaused(false)}
-      className="relative overflow-hidden bg-primary text-primary-foreground"
+      className={cn("relative overflow-hidden text-primary-foreground", !sky && "bg-primary")}
+      // Uttarayan is a daytime festival on the terrace: a light sky, so the stage's text turns dark.
+      style={sky ? ({ "--primary-foreground": "#211A16", background: "linear-gradient(180deg, #bcdcf3 0%, #d8ebf8 45%, #f3e7d3 100%)" } as React.CSSProperties) : undefined}
     >
+      {sky && <TerraceSky />}
       {/* Night sky behind the stage, warmed from the top like a lit pandal. */}
-      <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(80% 70% at 50% 0%, rgb(176 141 87 / 0.35), transparent 70%), radial-gradient(60% 60% at 85% 100%, rgb(142 67 55 / 0.45), transparent 70%)" }} />
-      <div aria-hidden className="absolute inset-0 opacity-60">
-        <FestivalDecor id={festival.id} layer="wall" width={width} railY={18} />
-      </div>
+      <div aria-hidden className={cn("absolute inset-0", sky && "hidden")} style={{ background: "radial-gradient(80% 70% at 50% 0%, rgb(176 141 87 / 0.35), transparent 70%), radial-gradient(60% 60% at 85% 100%, rgb(142 67 55 / 0.45), transparent 70%)" }} />
+      {!sky && (
+        <div aria-hidden className="absolute inset-0 isolate opacity-60">
+          <FestivalDecor id={festival.id} layer="wall" width={width} railY={18} />
+        </div>
+      )}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20 h-24">
-        <span className="absolute inset-x-0 top-[18px] h-px bg-[#d9b679]/40" />
+        {!sky && <span className="absolute inset-x-0 top-[18px] h-px bg-[#d9b679]/40" />}
         <FestivalDecor id={festival.id} layer="rail" width={width} railY={18} />
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 pb-14 pt-32 sm:px-6 lg:flex lg:min-h-[78vh] lg:flex-col lg:justify-center lg:px-8 lg:pt-36">
         {/* The page's one heading names the shop, what it sells and where. */}
-        <h1 className="eyebrow eyebrow-start mb-5 !tracking-[0.22em] !text-[#d9b679]">
+        <h1 className={cn("eyebrow eyebrow-start mb-5 !tracking-[0.22em]", sky ? "!text-[#7a5c2e]" : "!text-[#d9b679]")}>
           {store.name} — Clothing for Men, Women &amp; Kids in {store.city}
         </h1>
 
@@ -152,7 +159,7 @@ function EditSlide({ festival, products }: { festival: Festival; products: Produ
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="max-w-xl">
-        <p className="text-[12px] font-bold uppercase tracking-[0.28em] text-[#d9b679]">{festival.eyebrow}</p>
+        <p className={cn("text-[12px] font-bold uppercase tracking-[0.28em]", festival.id === "uttarayan" ? "text-bead" : "text-[#d9b679]")}>{festival.eyebrow}</p>
         <p className="mt-3 font-serif text-[2.7rem] font-normal leading-[1.02] tracking-[-0.02em] sm:text-6xl xl:text-[4.6rem]" style={{ fontVariationSettings: '"SOFT" 80, "opsz" 144' }}>
           {festival.heading}
         </p>
@@ -214,6 +221,43 @@ function BannerSlide({ banner }: { banner: Banner }) {
           </Button>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Uttarayan's backdrop: the winter sun, a few soft clouds, and Vadodara's
+ * rooftop terraces along the bottom, with a firki left on a parapet.
+ */
+function TerraceSky() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      {/* Kites keep to the open sky on the right, clear of the words. */}
+      <span className="festive-kite absolute right-[6%] top-[7%] sm:right-[30%] sm:top-[10%]">
+        <Kite size={44} body="#E11D48" half="#FDE047" tail="#16A34A" manja />
+      </span>
+      <span className="festive-kite absolute right-[22%] top-[3%] hidden sm:block" style={{ animationDelay: "-2.5s" }}>
+        <Kite size={34} body="#2563EB" half="#F97316" tail="#E11D48" manja />
+      </span>
+      <span className="festive-kite absolute right-[4%] top-[30%] hidden lg:block" style={{ animationDelay: "-5s" }}>
+        <Kite size={28} body="#16A34A" half="#FDE047" tail="#7C3AED" manja />
+      </span>
+      <div className="absolute right-[10%] top-[16%] size-28 rounded-full bg-[#fff3c4] shadow-[0_0_80px_30px_rgb(255_236_170/0.7)] sm:size-36" />
+      <div className="absolute left-[30%] top-[22%] h-8 w-40 rounded-full bg-white/70 blur-md" />
+      <div className="absolute left-[60%] top-[34%] h-6 w-28 rounded-full bg-white/60 blur-md" />
+      <svg className="absolute inset-x-0 bottom-0 h-[120px] w-full sm:h-[150px]" viewBox="0 0 1200 150" preserveAspectRatio="none">
+        <path
+          d="M0 150 V96 H70 V84 H150 V100 H210 V70 H236 V58 H262 V70 H300 V92 H380 V78 H460 V104 H520 V66 H600 V88 H640 V60 H660 V48 H700 V60 H730 V94 H820 V80 H900 V100 H960 V72 H1040 V90 H1100 V64 H1130 V52 H1160 V64 H1200 V150 Z"
+          fill="#e6d3b5"
+        />
+        <path d="M0 150 V118 H120 V110 H260 V122 H420 V112 H560 V124 H700 V114 H880 V120 H1040 V108 H1200 V150 Z" fill="#d7bf9b" />
+        <g transform="translate(250 50)">
+          <rect x="-6" y="0" width="12" height="8" rx="1.5" fill="#8E4337" />
+          <rect x="-9" y="-2" width="18" height="2.5" rx="1" fill="#7a5c2e" />
+          <rect x="-9" y="7.5" width="18" height="2.5" rx="1" fill="#7a5c2e" />
+          <path d="M6 3 C 60 -40, 140 -90, 210 -130" fill="none" stroke="#8E4337" strokeOpacity="0.55" strokeWidth="0.8" />
+        </g>
+      </svg>
     </div>
   );
 }

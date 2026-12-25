@@ -15,6 +15,8 @@ import { addPerson, assignLine, pruneLines, sizeGroupFor, useFamily } from "@/li
 import { maxQuantity } from "@/lib/merch";
 import { effectivePrice, fetchProducts, formatPrice } from "@/lib/store-data";
 import { useStore } from "@/lib/store-context";
+import { useFestival } from "@/lib/festivals";
+import { Kite } from "@/components/festival-sky";
 
 /** Matte ivory shop paper, a little darker where the bag folds round its sides. */
 const PAPER =
@@ -36,6 +38,7 @@ const TEAR =
  */
 export function BagDrawer() {
   const { items, bagOpen, getProduct, setProducts, getCartTotal, getCartCount, closeBag, isHydrated } = useCart();
+  const uttarayan = useFestival()?.id === "uttarayan";
   const store = useStore();
   const loading = useRef(false);
 
@@ -107,6 +110,19 @@ export function BagDrawer() {
               <Eyelet className="-translate-x-[56.5px]" />
               <Eyelet className="translate-x-[47.5px]" />
               <Gussets />
+              {uttarayan && (
+                <>
+                  {/* A kite tied to the bag, and the counter's festival stamp. */}
+                  <span aria-hidden className="festive-sway absolute -left-3 top-3 origin-top-right -rotate-12">
+                    <Kite size={22} body="#E11D48" half="#FDE047" tail="#16A34A" />
+                  </span>
+                  <span className="absolute right-3 top-2.5 hidden size-[52px] sm:flex rotate-[10deg] flex-col items-center justify-center rounded-full border-2 border-double border-[#2563eb]/60 text-center text-[7.5px] font-extrabold uppercase leading-tight tracking-[0.08em] text-[#2563eb]/80">
+                    Happy
+                    <br />
+                    Uttarayan
+                  </span>
+                </>
+              )}
               <BrandSeal size={30} className="relative top-1" />
               <div className="relative top-1 leading-none">
                 <SheetTitle className="font-serif text-[1.15rem] font-medium tracking-[-0.02em] text-primary">Rudraksh Collection</SheetTitle>

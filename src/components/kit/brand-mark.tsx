@@ -191,7 +191,13 @@ export function SealLoader({
 }) {
   return (
     <div role="status" aria-live="polite" className={cn("flex flex-col items-center justify-center gap-3", className)}>
-      <BrandSeal size={size} loading />
+      {/* On Uttarayan the CSS swaps the seal for a kite flying from it (see .loader-kite). */}
+      <span className="loader-seal">
+        <BrandSeal size={size} loading />
+      </span>
+      <span className="loader-kite flex-col items-center" aria-hidden>
+        <KiteFlight size={size} />
+      </span>
       {showLabel ? (
         <p className="text-sm text-muted-foreground">{label}…</p>
       ) : (
@@ -237,5 +243,29 @@ export function SealWatermark() {
     <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
       <BrandSeal size={340} className="opacity-[0.045]" />
     </div>
+  );
+}
+
+/**
+ * Uttarayan's loader: a patang climbing on its manja from the mala seal,
+ * which stands in for the firki (the spool). Drawn once; CSS does the flying.
+ */
+export function KiteFlight({ size = 56 }: { size?: number }) {
+  const width = size * 1.9;
+  return (
+    <span className="flex flex-col items-center">
+      <svg width={width} height={width * 0.95} viewBox="0 0 120 114" fill="none" className="overflow-visible">
+        <path className="kite-manja" d="M60 114 C 40 92, 86 64, 78 34" stroke="#8E4337" strokeWidth="1.2" strokeLinecap="round" />
+        <g className="kite-fly" style={{ transformOrigin: "78px 34px" }}>
+          <path d="M78 2 L100 26 L78 54 L56 26 Z" fill="#E11D48" />
+          <path d="M78 2 L100 26 L78 26 Z" fill="#FDE047" />
+          <path d="M56 26 L78 26 L78 54 Z" fill="#2563EB" fillOpacity="0.9" />
+          <path d="M78 2 V54 M56 26 H100" stroke="#3A1F17" strokeOpacity="0.35" strokeWidth="0.9" />
+          <path d="M78 54 L72 64 L84 64 Z" fill="#F59E0B" />
+          <path className="kite-tail" d="M78 64 C 70 72, 88 78, 76 88 C 70 94, 82 98, 78 104" stroke="#16A34A" strokeWidth="1.4" strokeLinecap="round" />
+        </g>
+      </svg>
+      <BrandSeal size={Math.round(size * 0.55)} loading />
+    </span>
   );
 }

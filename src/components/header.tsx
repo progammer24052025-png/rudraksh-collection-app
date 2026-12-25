@@ -10,6 +10,7 @@ import { BrandSeal } from "@/components/kit/brand-mark";
 import { HeaderSearch } from "@/components/header-search";
 import { WardrobeMenu } from "@/components/wardrobe-menu";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
+import { Kite } from "@/components/festival-sky";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useCart } from "@/lib/cart-context";
 import { useStore } from "@/lib/store-context";
@@ -47,6 +48,7 @@ export function Header() {
   const store = useStore();
   const pathname = usePathname() ?? "/";
   const festival = useFestival();
+  const uttarayan = festival?.id === "uttarayan";
   const status = useShopStatus();
   const wardrobeId = useId();
   const [scrolled, setScrolled] = useState(false);
@@ -143,9 +145,20 @@ export function Header() {
             : "border-b border-transparent bg-background/0",
         )}
       >
-        {(store.announcement || status) && (
+        {(store.announcement || status || uttarayan) && (
           <div className="relative bg-primary text-primary-foreground">
             <div className="mx-auto flex min-h-8 max-w-7xl items-center justify-center px-4 py-1.5 text-center text-[12px] font-medium tracking-[0.05em] sm:px-6 sm:text-[13px] lg:px-8">
+              {uttarayan && (
+                <span
+                  className={cn(
+                    "items-center gap-1.5 whitespace-nowrap font-semibold text-[#fde68a]",
+                    store.announcement ? "absolute left-4 hidden md:flex lg:left-8" : "flex",
+                  )}
+                >
+                  <Kite size={11} body="#E11D48" half="#FDE047" tail="#16A34A" />
+                  Happy Uttarayan · Kai po che!
+                </span>
+              )}
               {store.announcement ? (
                 <span className="min-w-0">
                   <span aria-hidden className="mr-2 inline-block size-1.5 -translate-y-px rounded-full bg-brass align-middle" />
@@ -322,6 +335,28 @@ function FestiveEdge({ id, hidden }: { id: FestivalId; hidden: boolean }) {
           ? ["#e11d48", "#2563eb", "#16a34a", "#f59e0b"]
           : ["#ffcf66", "#e2574c", "#6fae6a", "#ffe39a"];
   const bulbs = id === "diwali" || id === "lights";
+  if (id === "uttarayan") {
+    // A manja strung along the header with little kites tied to it.
+    const kites = 22;
+    return (
+      <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-full h-5 overflow-hidden transition-opacity duration-200", hidden && "opacity-0")}>
+        <svg className="absolute inset-x-0 top-0 h-2 w-full" preserveAspectRatio="none" viewBox="0 0 100 8">
+          <path d="M0 1 Q 12.5 6 25 1 T 50 1 T 75 1 T 100 1" fill="none" stroke="#8E4337" strokeOpacity="0.5" strokeWidth="0.25" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <div className="flex justify-around px-2">
+          {Array.from({ length: kites }, (_, index) => (
+            <span key={index} className="festive-sway block origin-top" style={{ marginTop: Math.sin(((index + 0.5) / kites) * Math.PI * 4) ** 2 * 4, animationDelay: `${(index * 0.37) % 3.6}s` }}>
+              <svg width="9" height="12" viewBox="0 0 10 13">
+                <path d="M5 0 L10 5 L5 11 L0 5 Z" fill={palette[index % palette.length]} />
+                <path d="M5 0 L10 5 L5 5 Z" fill="#fde047" fillOpacity="0.85" />
+                <path d="M5 11 L4 13 L6 13 Z" fill={palette[(index + 1) % palette.length]} />
+              </svg>
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  }
   return (
     <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-full flex h-3 justify-between overflow-hidden px-1 transition-opacity duration-200", hidden && "opacity-0")}>
       {Array.from({ length: count }, (_, index) => {

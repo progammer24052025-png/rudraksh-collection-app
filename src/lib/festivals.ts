@@ -54,20 +54,45 @@ export function festivalOn(date: Date): Festival | null {
   return null;
 }
 
+const PREVIEW_KEY = "rc-festival-preview";
+
 /**
- * Today's festival, read in the browser (the shopper's own date). Add
- * `?festival=navratri` (or diwali, uttarayan, holi, lights, none) to the address
- * to preview another one.
+ * The festival to dress the site for, worked out in the browser. Add
+ * `?festival=uttarayan` (or navratri, diwali, holi, lights, none) to any
+ * address to preview one; the choice is kept for the rest of the visit, and
+ * `?festival=today` goes back to the calendar.
  */
+export function currentFestivalId(): FestivalId | null {
+  try {
+    const asked = new URLSearchParams(window.location.search).get("festival");
+    if (asked === "today") sessionStorage.removeItem(PREVIEW_KEY);
+    else if (asked === "none" || (asked && asked in FESTIVALS)) sessionStorage.setItem(PREVIEW_KEY, asked);
+    const preview = sessionStorage.getItem(PREVIEW_KEY);
+    if (preview === "none") return null;
+    if (preview && preview in FESTIVALS) return preview as FestivalId;
+  } catch {
+    // Storage blocked: fall back to the calendar.
+  }
+  return festivalOn(new Date())?.id ?? null;
+}
+
+/**
+ * Runs in <head> before the page paints, so the very first loading screen is
+ * already dressed: it sets `<html data-festival="…">`, which the CSS reads.
+ * It is the same logic as `currentFestivalId`, written out by hand.
+ */
+export const FESTIVAL_BOOT_SCRIPT = `(function(){try{var F=${JSON.stringify(Object.keys(FESTIVALS))},D=${JSON.stringify(DATED)};var q=new URLSearchParams(location.search).get("festival"),k="${PREVIEW_KEY}";if(q==="today")sessionStorage.removeItem(k);else if(q==="none"||F.indexOf(q)>=0)sessionStorage.setItem(k,q);var p=sessionStorage.getItem(k),id=null;if(p&&p!=="none"&&F.indexOf(p)>=0)id=p;else if(p!=="none"){var n=new Date(),z=function(v){return(v<10?"0":"")+v},d=n.getFullYear()+"-"+z(n.getMonth()+1)+"-"+z(n.getDate()),m=d.slice(5);for(var i=0;i<D.length;i++)if(d>=D[i][1]&&d<=D[i][2])id=D[i][0];if(!id&&m>="01-10"&&m<="01-16")id="uttarayan";if(!id&&(m>="12-20"||m<="01-02"))id="lights"}if(id)document.documentElement.setAttribute("data-festival",id)}catch(e){}})();`;
+
+/** Today's festival (or the one being previewed), read in the browser. */
 export function useFestival() {
   const [festival, setFestival] = useState<Festival | null>(null);
   useEffect(() => {
-    const preview = new URLSearchParams(window.location.search).get("festival");
     // Reading the date and address only in the browser keeps server and client HTML identical.
+    const id = currentFestivalId();
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (preview === "none") setFestival(null);
-    else if (preview && preview in FESTIVALS) setFestival(FESTIVALS[preview as FestivalId]);
-    else setFestival(festivalOn(new Date()));
+    setFestival(id ? FESTIVALS[id] : null);
+    if (id) document.documentElement.setAttribute("data-festival", id);
+    else document.documentElement.removeAttribute("data-festival");
   }, []);
   return festival;
 }

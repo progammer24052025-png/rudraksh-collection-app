@@ -9,6 +9,8 @@ import { InstallAppButton } from "@/components/app-updates";
 import { brands as fallbackBrands } from "@/lib/config";
 import { subscribeAdminRecord, subscribeBrands } from "@/lib/firebase";
 import { useAuth } from "@/lib/auth-context";
+import { useFestival } from "@/lib/festivals";
+import { Kite } from "@/components/festival-sky";
 import type { Brand } from "@/lib/types";
 
 /** Instagram glyph (the icon set no longer ships brand logos). */
@@ -43,6 +45,7 @@ const CARE_LINKS = [
 
 export function Footer() {
   const store = useStore();
+  const uttarayan = useFestival()?.id === "uttarayan";
   // The Admin link is shown only to signed-in team members. The admin pages
   // check access themselves; hiding the link just keeps it out of shoppers' way.
   const { user } = useAuth();
@@ -73,6 +76,13 @@ export function Footer() {
   return (
     <footer className="paper-grain relative bg-primary text-primary-foreground">
       <div aria-hidden className="brass-rule" />
+      {uttarayan && (
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 overflow-hidden">
+          <span className="festive-kite absolute left-[6%] top-4"><Kite size={30} body="#E11D48" half="#FDE047" tail="#16A34A" /></span>
+          <span className="festive-kite absolute left-[48%] top-8 hidden md:block" style={{ animationDelay: "-2s" }}><Kite size={22} body="#16A34A" half="#FDE047" tail="#2563EB" /></span>
+          <span className="festive-kite absolute right-[8%] top-3" style={{ animationDelay: "-4s" }}><Kite size={34} body="#2563EB" half="#F97316" tail="#E11D48" /></span>
+        </div>
+      )}
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -167,6 +177,7 @@ export function Footer() {
             <p className="text-sm text-primary-foreground/70">
               &copy; {new Date().getFullYear()} {store.name}. All rights reserved.
             </p>
+            {uttarayan && <p className="font-serif text-[15px] italic text-[#fde68a]">Kai po che! Happy Uttarayan from {store.city}.</p>}
             <div className="flex flex-wrap justify-center gap-5 text-sm">
               <Link href="/privacy" className="text-primary-foreground/70 transition-colors hover:text-brass">Privacy</Link>
               <Link href="/terms" className="text-primary-foreground/70 transition-colors hover:text-brass">Terms</Link>
