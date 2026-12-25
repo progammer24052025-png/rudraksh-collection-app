@@ -10,9 +10,23 @@ import { isSecureCheckout } from "@/lib/server/rtdb-admin";
 
 export const dynamic = "force-dynamic";
 
+const LIVE_SHOP = "https://rudraksh-collection-app-beta.vercel.app";
+
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!isSecureCheckout()) return new Response("Not available", { status: 503 });
+  if (!isSecureCheckout()) {
+    // On a developer's machine without the service key, show the live shop's
+    // copy of the photo so pages can still be checked with real pictures.
+    if (process.env.NODE_ENV === "development" && /^[\w-]{1,64}$/.test(id)) {
+      const live = await fetch(`${LIVE_SHOP}/media/${id}`).catch(() => null);
+      if (live?.ok) {
+        return new Response(live.body, {
+          headers: { "content-type": live.headers.get("content-type") ?? "application/octet-stream", "cache-control": "no-store" },
+        });
+      }
+    }
+    return new Response("Not available", { status: 503 });
+  }
 
   const record = await readMedia(id).catch(() => null);
   if (!record?.data || !record.type) {

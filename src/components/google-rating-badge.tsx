@@ -22,7 +22,7 @@ export function GoogleRatingBadge({ data, className }: { data: GoogleRating; cla
   );
 
   const classes = cn(
-    "inline-flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-sm",
+    "inline-flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-sm",
     className,
   );
 

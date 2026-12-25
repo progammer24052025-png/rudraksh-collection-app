@@ -156,7 +156,7 @@ export function CartOffers({
             <button
               type="button"
               onClick={() => choose(best.coupon.code)}
-              className="flex w-full items-center justify-between gap-3 rounded-lg border border-dashed border-sage/60 bg-sage/5 px-3 py-2 text-left text-sm transition-colors hover:bg-sage/10"
+              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-dashed border-sage/60 bg-sage/5 px-3 py-2 text-left text-sm transition-colors hover:bg-sage/10"
             >
               <span>
                 <span className="block text-xs text-muted-foreground">Best offer for this bag</span>

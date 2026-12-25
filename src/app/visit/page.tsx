@@ -44,7 +44,7 @@ export default function VisitPage() {
         {/* Hero Section */}
         <section className="bg-cream/60 border-b border-border py-14 sm:py-18">
           <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-            <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.25em] text-primary">
+            <p className="eyebrow">
               Flagship Store
             </p>
             <h1 className="mt-3 font-serif text-3xl font-medium sm:text-5xl">

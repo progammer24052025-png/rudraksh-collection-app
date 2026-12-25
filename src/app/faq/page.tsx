@@ -180,7 +180,7 @@ export default function FaqPage() {
       <main id="main">
         <section className="bg-cream py-16">
           <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-            <p className="text-sm font-medium uppercase tracking-[0.2em] text-sage-ink">Help Centre</p>
+            <p className="eyebrow">Help Centre</p>
             <h1 className="mt-4 font-serif text-4xl font-medium sm:text-5xl">Frequently asked questions</h1>
             <p className="mt-4 text-lg text-muted-foreground">
               Everything about ordering, cancelling, delivery, sizing and returns.

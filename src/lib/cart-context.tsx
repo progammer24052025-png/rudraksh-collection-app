@@ -23,6 +23,12 @@ type CartContextType = {
   getProduct: (productId: string) => Product | undefined;
   setProducts: (products: Product[]) => void;
   isHydrated: boolean;
+  /** The slide-in bag: opened after an add so the shopper sees it land. */
+  bagOpen: boolean;
+  /** Line just added, `productId|size|color`, so the bag can highlight it. */
+  bagHighlight: string | null;
+  openBag: (highlight?: string | null) => void;
+  closeBag: () => void;
 };
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -31,6 +37,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [bagOpen, setBagOpen] = useState(false);
+  const [bagHighlight, setBagHighlight] = useState<string | null>(null);
+  const openBag = useCallback((highlight: string | null = null) => {
+    setBagHighlight(highlight);
+    setBagOpen(true);
+  }, []);
+  const closeBag = useCallback(() => setBagOpen(false), []);
 
   useEffect(() => {
     const saved = localStorage.getItem("rudraksh-cart");
@@ -133,6 +146,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
         getProduct,
         setProducts,
         isHydrated,
+        bagOpen,
+        bagHighlight,
+        openBag,
+        closeBag,
       }}
     >
       {children}

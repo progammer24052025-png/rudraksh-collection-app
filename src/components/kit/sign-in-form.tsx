@@ -89,7 +89,7 @@ export function SignInForm({
       >
         <div className="flex flex-col gap-2">
           <Label htmlFor="signin-email">Email</Label>
-          <div className="flex h-12 items-center gap-2 rounded-lg border border-input bg-background px-3 transition-shadow focus-within:ring-2 focus-within:ring-sage/40">
+          <div className="flex h-12 items-center gap-2 rounded-2xl border border-input bg-background px-3 transition-shadow focus-within:ring-2 focus-within:ring-sage/40">
             <Mail className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
             <Input
               id="signin-email"
@@ -106,7 +106,7 @@ export function SignInForm({
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="signin-password">Password</Label>
-          <div className="flex h-12 items-center gap-2 rounded-lg border border-input bg-background px-3 transition-shadow focus-within:ring-2 focus-within:ring-sage/40">
+          <div className="flex h-12 items-center gap-2 rounded-2xl border border-input bg-background px-3 transition-shadow focus-within:ring-2 focus-within:ring-sage/40">
             <Lock className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
             <Input
               id="signin-password"

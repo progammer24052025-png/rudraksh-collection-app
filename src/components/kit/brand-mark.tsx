@@ -12,11 +12,13 @@
  */
 import { cn } from "@/lib/utils";
 
-const ROSE = "#995C5C";
+const ROSE = "#8E4337";
 const ROSE_LIGHT = "#B07A7A";
-const SAGE = "#596650";
-const INK = "#2D2A26";
-const CREAM = "#F5EFE6";
+const SAGE = "#4F6146";
+const INK = "#3A1F17";
+const CREAM = "#F6EFE4";
+const GOLD = "#B08D57";
+const GOLD_LIGHT = "#D9B679";
 
 const BEADS = 22;
 const RING = 27;
@@ -40,12 +42,23 @@ export function BrandSeal({
   className = "",
   title,
   loading = false,
+  progress,
+  onDark = false,
 }: {
   size?: number;
+  /** On a dark background (the footer): the monogram and hook are drawn light so they stay visible. */
+  onDark?: boolean;
   className?: string;
   title?: string;
   loading?: boolean;
+  /**
+   * 0–1: how far down the page the visitor is. Beads turn gold one by one, the
+   * way a mala is counted bead by bead — the header's reading-progress mark.
+   */
+  progress?: number;
 }) {
+  const ink = onDark ? "#F1E2C4" : INK;
+  const counted = progress === undefined ? -1 : Math.round(Math.min(1, Math.max(0, progress)) * BEADS);
   return (
     <svg
       width={size}
@@ -73,7 +86,13 @@ export function BrandSeal({
                 : undefined
             }
           >
-            <circle cx={x} cy={y} r={2.5} fill={index % 2 ? ROSE : ROSE_LIGHT} />
+            <circle
+              cx={x}
+              cy={y}
+              r={2.5}
+              fill={index < counted ? (index % 2 ? GOLD : GOLD_LIGHT) : index % 2 ? ROSE : ROSE_LIGHT}
+              style={counted >= 0 ? { transition: "fill 240ms ease" } : undefined}
+            />
             {/* The grooves that make it a rudraksha and not a pearl. */}
             <path
               d={`M${x - 1.2} ${y - 1.6} Q${x} ${y} ${x - 1.2} ${y + 1.6}`}
@@ -96,20 +115,20 @@ export function BrandSeal({
       {/* Hanger hook rising from the monogram. */}
       <path
         d="M32 14.5 c0 -3 3.6 -3.4 3.6 -0.6 c0 1.7 -1.6 2.2 -3.6 4.1"
-        stroke={INK}
+        stroke={ink}
         strokeWidth={1.3}
         fill="none"
         strokeLinecap="round"
       />
-      <path d="M22 26 L32 18 L42 26" stroke={INK} strokeWidth={1.3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M22 26 L32 18 L42 26" stroke={ink} strokeWidth={1.3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <text
         x={CENTRE}
         y={43}
         textAnchor="middle"
-        fontFamily="'Playfair Display', Georgia, serif"
+        fontFamily="var(--font-display), Georgia, serif"
         fontSize={17}
         fontWeight={600}
-        fill={INK}
+        fill={ink}
       >
         R
       </text>
@@ -203,9 +222,9 @@ export function BrandLockup({ name, tagline }: { name: string; tagline?: string 
     <div className="flex items-center gap-3">
       <BrandSeal size={46} />
       <div>
-        <p className="font-serif text-2xl leading-none tracking-wide text-[#2D2A26]">{name}</p>
+        <p className="font-serif text-2xl leading-none tracking-wide text-[#3A1F17]">{name}</p>
         {tagline ? (
-          <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.24em] text-[#995C5C]">{tagline}</p>
+          <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.24em] text-[#8E4337]">{tagline}</p>
         ) : null}
       </div>
     </div>

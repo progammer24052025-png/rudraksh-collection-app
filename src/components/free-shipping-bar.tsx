@@ -21,7 +21,7 @@ export function FreeShippingBar({
   const unlocked = remaining === 0;
 
   return (
-    <div className={cn("rounded-lg border border-border bg-card p-4", className)}>
+    <div className={cn("rounded-2xl border border-border bg-card p-4", className)}>
       <p className="flex items-center gap-2 text-sm">
         <Truck className={cn("h-4 w-4 shrink-0", unlocked ? "text-sage-ink" : "text-muted-foreground")} />
         {unlocked ? (

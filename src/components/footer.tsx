@@ -71,27 +71,28 @@ export function Footer() {
   const displayBrands = brandsList.length > 0 ? brandsList : fallbackBrands;
 
   return (
-    <footer className="border-t border-border bg-secondary/50">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <footer className="paper-grain relative bg-primary text-primary-foreground">
+      <div aria-hidden className="brass-rule" />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div>
             <Link href="/" className="inline-flex items-center gap-3" aria-label={`${store.name}, home`}>
-              <BrandSeal size={44} />
-              <span className="font-serif text-xl font-semibold">{store.name}</span>
+              <BrandSeal size={44} onDark className="shrink-0" />
+              <span className="font-serif text-2xl font-medium">{store.name}</span>
             </Link>
-            <InstallAppButton className="mt-4 flex" />
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            <InstallAppButton onDark className="mt-5 flex" />
+            <p className="mt-3 text-sm leading-relaxed text-primary-foreground/70">
               {store.tagline}. Everyday and ethnic wear for men, women and kids from trusted brands,
               carefully selected in {store.city} and delivered across India.
             </p>
-            <div className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+            <div className="mt-4 flex items-start gap-2 text-sm text-primary-foreground/70">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
               <span className="whitespace-pre-line">
                 {store.address || store.location}
               </span>
             </div>
             {store.openingHours && (
-              <div className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
+              <div className="mt-2 flex items-start gap-2 text-sm text-primary-foreground/70">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{store.openingHours}</span>
               </div>
@@ -99,11 +100,11 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-serif text-base font-semibold">Shop</h3>
+            <h3 className="font-sans text-[11px] font-bold uppercase tracking-[0.24em] text-brass">Shop</h3>
             <ul className="mt-4 space-y-2 text-sm">
               {SHOP_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="text-muted-foreground hover:text-foreground">
+                  <Link href={link.href} className="text-primary-foreground/70 transition-colors hover:text-brass">
                     {link.label}
                   </Link>
                 </li>
@@ -112,13 +113,13 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-serif text-base font-semibold">Brands</h3>
+            <h3 className="font-sans text-[11px] font-bold uppercase tracking-[0.24em] text-brass">Brands</h3>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
               {displayBrands.slice(0, 8).map((brand) => (
                 <li key={brand.slug}>
                   <Link
                     href={`/brands/${brand.slug}`}
-                    className="text-muted-foreground hover:text-foreground"
+                    className="text-primary-foreground/70 transition-colors hover:text-brass"
                   >
                     {brand.name}
                   </Link>
@@ -128,32 +129,32 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-serif text-base font-semibold">Customer Care</h3>
+            <h3 className="font-sans text-[11px] font-bold uppercase tracking-[0.24em] text-brass">Customer Care</h3>
             <ul className="mt-4 space-y-2 text-sm">
               {CARE_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="text-muted-foreground hover:text-foreground">
+                  <Link href={link.href} className="text-primary-foreground/70 transition-colors hover:text-brass">
                     {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
-            <div className="mt-4 space-y-1.5 text-sm text-muted-foreground">
+            <div className="mt-4 space-y-1.5 text-sm text-primary-foreground/70">
               {store.phone && (
-                <a href={`tel:${store.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-foreground">
+                <a href={`tel:${store.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-brass">
                   <Phone className="h-4 w-4" /> {store.phone}
                 </a>
               )}
               {store.whatsappLink && (
-                <a href={store.whatsappLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-foreground">
+                <a href={store.whatsappLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-brass">
                   <MessageCircle className="h-4 w-4" /> WhatsApp
                 </a>
               )}
-              <a href={`mailto:${store.supportEmail}`} className="flex items-center gap-2 hover:text-foreground">
+              <a href={`mailto:${store.supportEmail}`} className="flex items-center gap-2 hover:text-brass">
                 <Mail className="h-4 w-4" /> {store.supportEmail}
               </a>
               {store.instagramLink && (
-                <a href={store.instagramLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-foreground">
+                <a href={store.instagramLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-brass">
                   <Instagram className="h-4 w-4" /> Instagram
                 </a>
               )}
@@ -161,18 +162,18 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-border pt-6">
+        <div className="mt-12 border-t border-primary-foreground/15 pt-6">
           <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-primary-foreground/70">
               &copy; {new Date().getFullYear()} {store.name}. All rights reserved.
             </p>
             <div className="flex flex-wrap justify-center gap-5 text-sm">
-              <Link href="/privacy" className="text-muted-foreground hover:text-foreground">Privacy</Link>
-              <Link href="/terms" className="text-muted-foreground hover:text-foreground">Terms</Link>
-              <Link href="/shipping" className="text-muted-foreground hover:text-foreground">Shipping</Link>
-              <Link href="/returns" className="text-muted-foreground hover:text-foreground">Returns</Link>
+              <Link href="/privacy" className="text-primary-foreground/70 transition-colors hover:text-brass">Privacy</Link>
+              <Link href="/terms" className="text-primary-foreground/70 transition-colors hover:text-brass">Terms</Link>
+              <Link href="/shipping" className="text-primary-foreground/70 transition-colors hover:text-brass">Shipping</Link>
+              <Link href="/returns" className="text-primary-foreground/70 transition-colors hover:text-brass">Returns</Link>
               {isAdmin ? (
-                <Link href="/admin/dashboard" className="text-muted-foreground hover:text-foreground">Admin</Link>
+                <Link href="/admin/dashboard" className="text-primary-foreground/70 transition-colors hover:text-brass">Admin</Link>
               ) : null}
             </div>
           </div>

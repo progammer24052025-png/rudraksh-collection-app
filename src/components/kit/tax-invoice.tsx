@@ -49,7 +49,7 @@ interface TaxInvoiceProps {
   showPrintButton?: boolean;
 }
 
-const LABEL = "text-[10px] font-semibold uppercase tracking-[0.2em] text-[#596650]";
+const LABEL = "text-[10px] font-semibold uppercase tracking-[0.2em] text-[#4F6146]";
 const rupees = (value: number) => value.toFixed(2);
 
 export function TaxInvoice({ data, onClose, showPrintButton = true }: TaxInvoiceProps) {
@@ -97,14 +97,14 @@ export function TaxInvoice({ data, onClose, showPrintButton = true }: TaxInvoice
   return (
     <div
       ref={sheet}
-      className="print-area relative mx-auto w-full max-w-4xl overflow-hidden rounded-xl border border-[#EAE3D9] bg-white text-[#2D2A26] shadow-sm"
+      className="print-area relative mx-auto w-full max-w-4xl overflow-hidden rounded-xl border border-[#EAE3D9] bg-white text-[#3A1F17] shadow-sm"
     >
       <SealWatermark />
 
       {/* Action bar — never printed */}
       <div
         data-print-hide
-        className="relative flex items-center justify-between gap-3 border-b border-[#EAE3D9] bg-[#FAF7F2] px-6 py-3 print:hidden"
+        className="relative flex items-center justify-between gap-3 border-b border-[#EAE3D9] bg-[#FBF8F3] px-6 py-3 print:hidden"
       >
         <span
           className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${
@@ -127,15 +127,15 @@ export function TaxInvoice({ data, onClose, showPrintButton = true }: TaxInvoice
         </div>
       </div>
 
-      <div className="h-1.5 w-full bg-[linear-gradient(90deg,#995C5C,#C28585_45%,#8B9A7D)]" />
+      <div className="h-1.5 w-full bg-[linear-gradient(90deg,#8E4337,#B5655A_45%,#7F9274)]" />
 
       <div className="relative p-6 text-xs leading-normal sm:p-10 sm:text-sm print:p-7">
         {/* Letterhead */}
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row">
           <div>
             <BrandLockup name={seller.storeName} tagline={seller.tagline} />
-            <div className="mt-3 space-y-0.5 pl-[58px] text-[11px] leading-relaxed text-[#6B6560]">
-              {isTaxInvoice ? <p className="font-medium text-[#2D2A26]">{seller.legalEntity}</p> : null}
+            <div className="mt-3 space-y-0.5 pl-[58px] text-[11px] leading-relaxed text-[#6B5F57]">
+              {isTaxInvoice ? <p className="font-medium text-[#3A1F17]">{seller.legalEntity}</p> : null}
               {confirmed.address ? <p className="whitespace-pre-line">{seller.address}</p> : null}
               <p>{confirmed.address ? seller.cityStatePincode : [liveStore.city, seller.cityStatePincode].filter(Boolean).join(", ")}</p>
               {isTaxInvoice ? (
@@ -152,23 +152,23 @@ export function TaxInvoice({ data, onClose, showPrintButton = true }: TaxInvoice
           </div>
 
           {/* Hang tag with the document's identity */}
-          <div className="relative shrink-0 rounded-lg border border-[#D9C9B6] bg-[#FAF7F2] px-5 pb-3 pt-5 sm:text-right">
+          <div className="relative shrink-0 rounded-2xl border border-[#D9C9B6] bg-[#FBF8F3] px-5 pb-3 pt-5 sm:text-right">
             <span
               aria-hidden
               className="absolute left-1/2 top-1.5 h-2 w-2 -translate-x-1/2 rounded-full border border-[#D9C9B6] bg-white"
             />
             <h1 className="font-serif text-xl tracking-wide">{title}</h1>
             {isTaxInvoice ? (
-              <p className="text-[10px] uppercase tracking-[0.18em] text-[#995C5C]">Original for recipient</p>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-[#8E4337]">Original for recipient</p>
             ) : null}
             <dl className="mt-2 grid grid-cols-[auto_auto] justify-end gap-x-3 gap-y-0.5 text-[11px]">
-              <dt className="text-[#6B6560]">Invoice no.</dt>
+              <dt className="text-[#6B5F57]">Invoice no.</dt>
               <dd className="font-mono font-semibold">{invoiceNumber}</dd>
-              <dt className="text-[#6B6560]">Date</dt>
+              <dt className="text-[#6B5F57]">Date</dt>
               <dd>{formattedDate}</dd>
-              <dt className="text-[#6B6560]">Order</dt>
+              <dt className="text-[#6B5F57]">Order</dt>
               <dd className="font-mono">{data.orderNumber}</dd>
-              <dt className="text-[#6B6560]">Place of supply</dt>
+              <dt className="text-[#6B5F57]">Place of supply</dt>
               <dd>{data.state || "Gujarat"}</dd>
             </dl>
           </div>
@@ -181,7 +181,7 @@ export function TaxInvoice({ data, onClose, showPrintButton = true }: TaxInvoice
           <div>
             <p className={LABEL}>Billed &amp; shipped to</p>
             <p className="mt-1.5 font-serif text-base">{data.customerName}</p>
-            <div className="mt-1 space-y-0.5 text-xs leading-relaxed text-[#6B6560]">
+            <div className="mt-1 space-y-0.5 text-xs leading-relaxed text-[#6B5F57]">
               <p className="whitespace-pre-line">{data.address}</p>
               <p>
                 {data.city}, {data.state} — {data.pincode}, India
@@ -205,7 +205,7 @@ export function TaxInvoice({ data, onClose, showPrintButton = true }: TaxInvoice
               {isPaid ? "Paid" : data.paymentMethod === "cod" ? "To be collected on delivery" : "Pending"}
             </span>
             {data.paymentId ? (
-              <p className="mt-1 text-[11px] text-[#6B6560]">
+              <p className="mt-1 text-[11px] text-[#6B5F57]">
                 Ref. <span className="font-mono">{data.paymentId}</span>
               </p>
             ) : null}
@@ -215,7 +215,7 @@ export function TaxInvoice({ data, onClose, showPrintButton = true }: TaxInvoice
         {/* Items */}
         <table className="mt-7 print:mt-5 w-full border-collapse text-left">
           <thead>
-            <tr className="bg-[#F5EFE6] text-[10px] uppercase tracking-[0.14em] text-[#6B6560]">
+            <tr className="bg-[#F6EFE4] text-[10px] uppercase tracking-[0.14em] text-[#6B5F57]">
               <th className="rounded-l-md px-3 py-2 text-center font-semibold">#</th>
               <th className="px-3 py-2 font-semibold">Description</th>
               <th className="px-3 py-2 text-center font-semibold">HSN</th>
@@ -228,17 +228,17 @@ export function TaxInvoice({ data, onClose, showPrintButton = true }: TaxInvoice
           <tbody>
             {data.items.map((item, index) => (
               <tr key={index} className="break-inside-avoid border-b border-[#EFE8DE] align-top">
-                <td className="px-3 py-3 text-center font-mono text-[11px] text-[#6B6560]">{index + 1}</td>
+                <td className="px-3 py-3 text-center font-mono text-[11px] text-[#6B5F57]">{index + 1}</td>
                 <td className="px-3 py-3">
                   <p className="font-medium">{item.name}</p>
-                  <p className="mt-0.5 text-[11px] text-[#6B6560]">
+                  <p className="mt-0.5 text-[11px] text-[#6B5F57]">
                     {[item.brand, item.size ? `Size ${item.size}` : "", item.color].filter(Boolean).join(" · ")}
                   </p>
                 </td>
-                <td className="px-3 py-3 text-center font-mono text-[11px] text-[#6B6560]">6209</td>
+                <td className="px-3 py-3 text-center font-mono text-[11px] text-[#6B5F57]">6209</td>
                 <td className="px-3 py-3 text-center font-medium">{item.quantity}</td>
                 <td className="px-3 py-3 text-right tabular-nums">{rupees(item.price)}</td>
-                <td className="px-3 py-3 text-center text-[#6B6560]">5%</td>
+                <td className="px-3 py-3 text-center text-[#6B5F57]">5%</td>
                 <td className="px-3 py-3 text-right font-medium tabular-nums">{rupees(item.price * item.quantity)}</td>
               </tr>
             ))}
@@ -248,34 +248,34 @@ export function TaxInvoice({ data, onClose, showPrintButton = true }: TaxInvoice
         {/* Tax breakup + totals */}
         <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-12">
           <div className="space-y-4 sm:col-span-7">
-            <div className="break-inside-avoid rounded-lg border border-[#EAE3D9] p-4 text-xs">
+            <div className="break-inside-avoid rounded-2xl border border-[#EAE3D9] p-4 text-xs">
               <p className={LABEL}>GST breakup (included in prices)</p>
-              <div className="mt-2 space-y-1 text-[#6B6560]">
+              <div className="mt-2 space-y-1 text-[#6B5F57]">
                 {isIntraState ? (
                   <>
                     <div className="flex justify-between">
                       <span>CGST @ 2.5%</span>
-                      <span className="tabular-nums text-[#2D2A26]">₹{rupees(cgst)}</span>
+                      <span className="tabular-nums text-[#3A1F17]">₹{rupees(cgst)}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>SGST @ 2.5%</span>
-                      <span className="tabular-nums text-[#2D2A26]">₹{rupees(sgst)}</span>
+                      <span className="tabular-nums text-[#3A1F17]">₹{rupees(sgst)}</span>
                     </div>
                   </>
                 ) : (
                   <div className="flex justify-between">
                     <span>IGST @ 5%</span>
-                    <span className="tabular-nums text-[#2D2A26]">₹{rupees(igst)}</span>
+                    <span className="tabular-nums text-[#3A1F17]">₹{rupees(igst)}</span>
                   </div>
                 )}
-                <div className="flex justify-between border-t border-[#EAE3D9] pt-1 font-medium text-[#2D2A26]">
+                <div className="flex justify-between border-t border-[#EAE3D9] pt-1 font-medium text-[#3A1F17]">
                   <span>Total tax</span>
                   <span className="tabular-nums">₹{rupees(totalTax)}</span>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-lg bg-[#FAF7F2] p-4 text-xs">
+            <div className="rounded-lg bg-[#FBF8F3] p-4 text-xs">
               <p className={LABEL}>Amount in words</p>
               <p className="mt-1 font-serif text-sm italic">{amountInWords(data.total)}</p>
             </div>
@@ -286,7 +286,7 @@ export function TaxInvoice({ data, onClose, showPrintButton = true }: TaxInvoice
             <div className="relative break-inside-avoid rounded-xl border border-dashed border-[#C9A9A9] bg-[#FDFBF8] px-5 pb-4 pt-6 text-xs">
               <span aria-hidden className="absolute left-5 top-2.5 h-2.5 w-2.5 rounded-full border border-[#C9A9A9] bg-white" />
               <div className="flex justify-between py-0.5">
-                <span className="text-[#6B6560]">Items subtotal</span>
+                <span className="text-[#6B5F57]">Items subtotal</span>
                 <span className="tabular-nums">₹{rupees(data.subtotal)}</span>
               </div>
               {data.discount && data.discount > 0 ? (
@@ -296,11 +296,11 @@ export function TaxInvoice({ data, onClose, showPrintButton = true }: TaxInvoice
                 </div>
               ) : null}
               <div className="flex justify-between py-0.5">
-                <span className="text-[#6B6560]">Delivery</span>
+                <span className="text-[#6B5F57]">Delivery</span>
                 <span className="tabular-nums">{!data.shipping ? "Free" : `₹${rupees(data.shipping)}`}</span>
               </div>
               <div className="flex justify-between py-0.5">
-                <span className="text-[#6B6560]">GST (included)</span>
+                <span className="text-[#6B5F57]">GST (included)</span>
                 <span className="tabular-nums">₹{rupees(totalTax)}</span>
               </div>
               <div className="mt-2 flex items-baseline justify-between border-t border-[#EAE3D9] pt-2">
@@ -312,14 +312,14 @@ export function TaxInvoice({ data, onClose, showPrintButton = true }: TaxInvoice
         </div>
 
         {/* Terms and sign-off */}
-        <StitchRule className="mt-8 print:mt-5" colour="#8B9A7D" />
+        <StitchRule className="mt-8 print:mt-5" colour="#7F9274" />
         <div className="mt-5 grid break-inside-avoid grid-cols-1 items-end gap-6 sm:grid-cols-2">
-          <div className="space-y-1 text-[11px] text-[#6B6560]">
+          <div className="space-y-1 text-[11px] text-[#6B5F57]">
             <p className={LABEL}>Terms</p>
             <p>1. Returns and size exchanges within 7 days of delivery, unused with tags.</p>
             {isTaxInvoice ? <p>2. Tax payable under reverse charge: No.</p> : null}
             <p>{isTaxInvoice ? "3" : "2"}. This is a computer-generated invoice and needs no signature.</p>
-            <p className="pt-2 font-serif text-sm italic text-[#995C5C]">Thank you for shopping with us.</p>
+            <p className="pt-2 font-serif text-sm italic text-[#8E4337]">Thank you for shopping with us.</p>
           </div>
 
           <div className="flex flex-col items-start gap-1 sm:items-end">
@@ -327,7 +327,7 @@ export function TaxInvoice({ data, onClose, showPrintButton = true }: TaxInvoice
               <BrandSeal size={50} />
             </div>
             <p className="text-[11px] font-medium">For {seller.storeName}</p>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-[#6B6560]">Authorised signatory</p>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-[#6B5F57]">Authorised signatory</p>
           </div>
         </div>
       </div>

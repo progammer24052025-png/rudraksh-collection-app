@@ -4,6 +4,8 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 
+import { FestivalDecor } from "@/components/ui/festival-decor";
+import type { FestivalId } from "@/lib/festivals";
 import { cutoutFor } from "@/lib/cutout";
 
 export type GarmentKind = "tee" | "knit" | "hoodie" | "shirt" | "jacket" | "coat";
@@ -55,23 +57,22 @@ function imageLoads(src: string) {
 }
 
 /**
- * Picks the pieces that can hang as real cloth.
+ * Picks the pieces that hang on the rail, so it always looks like a real shop rail.
  *
- * Each candidate gets its saved cut-out if that file loads, otherwise an automatic
- * cut-out from its photos. Lifestyle shots (a child wearing the outfit outdoors)
- * cannot be separated in the browser, so those pieces are left off the rail rather
- * than hung as a framed photo. When fewer than `min` pieces separate, the first
- * `max` candidates are returned unchanged so the rail is never empty.
+ * A piece hangs only as clean cloth, never as a framed photo:
+ * 1. its saved hanger photo (Admin → product → Hanger photo), which the owner
+ *    has already seen on the preview rail; otherwise
+ * 2. an automatic cut-out of its product photos, kept only when the result is
+ *    shaped like a garment on a hanger (taller than it is wide). Packs, boxes
+ *    and wide flat-lays are left off, because they never look hung.
+ *
+ * When fewer than `min` pieces qualify, no items are returned and the caller
+ * leaves the rail out rather than show a half-empty or messy one.
+ * `required` is accepted for older callers and no longer forces a piece on.
  */
-/**
- * `required` ids always hang on the rail, using their photo as-is if it
- * cannot be cut out, so a product ticked "New arrival" is never left off.
- */
-export function useClothItems(candidates: RailGarment[], max: number, min = 3, required?: Set<string>) {
+export function useClothItems(candidates: RailGarment[], max: number, min = 3, _required?: Set<string>) {
   const [state, setState] = React.useState({ ready: false, items: [] as RailGarment[] });
-  const key =
-    candidates.map((item) => `${item.id}:${item.cutout ?? ""}:${item.image ?? ""}`).join("|") +
-    `#${required ? Array.from(required).join(",") : ""}`;
+  const key = candidates.map((item) => `${item.id}:${item.cutout ?? ""}:${item.image ?? ""}`).join("|");
 
   React.useEffect(() => {
     if (!candidates.length) {
@@ -90,16 +91,15 @@ export function useClothItems(candidates: RailGarment[], max: number, min = 3, r
           if (!photo) continue;
           const result = await cutoutFor(photo);
           if (!alive) return;
-          if (result) {
+          if (result && result.height >= result.width * 1.05) {
             cloth = result.url;
             break;
           }
         }
         if (!alive) return;
         if (cloth) found.push({ ...item, cutout: cloth });
-        else if (required?.has(item.id)) found.push(item);
       }
-      setState({ ready: true, items: found.length >= min ? found : candidates.slice(0, max) });
+      setState({ ready: true, items: found.length >= min ? found : [] });
     })();
     return () => {
       alive = false;
@@ -134,6 +134,8 @@ export interface ClothingRailHeroProps extends React.ComponentProps<"section"> {
   hanger?: "wood" | "matte" | "none";
   labels?: ClothingRailHeroLabels;
   onOpenChange?: (index: number | null) => void;
+  /** Dresses the rail for a festival (toran, lights, kites…); see `lib/festivals`. */
+  festival?: FestivalId | null;
 }
 
 const VB_W = 200;
@@ -141,7 +143,9 @@ const VB_H = 310;
 const ASPECT = VB_W / VB_H;
 const HOOK_TOP = 4;
 const RAIL_R = 4.6;
-const REST = -70;
+// Pieces rest angled a little away and turn to face the shopper; a shallow angle
+// keeps every garment readable, like a boutique rail rather than a packed rack.
+const REST = -36;
 const PERSPECTIVE = 1100;
 const GAP = 0.035;
 const MAX_H = 400;
@@ -454,7 +458,7 @@ function Hook({ uid }: { uid: string }) {
   );
 }
 
-function Hanger({ uid, side, kind, material }: { uid: string; side: "front" | "back"; kind: GarmentKind | null; material: "wood" | "matte" | "none" }) {
+function Hanger({ uid, side, kind, material }: { uid: string; side: "front" | "back"; kind: GarmentKind | null; material: "wood" | "matte" | "none" | "hook" }) {
   const art = kind ? artFor(kind, side) : null;
   const bar = material === "wood" ? `url(#${uid}-wood)` : "currentColor";
   return (
@@ -462,7 +466,9 @@ function Hanger({ uid, side, kind, material }: { uid: string; side: "front" | "b
       {art?.hood && <path d={art.hood} fill="var(--garment-color)" />}
       {art?.hood && <path d={art.hood} fill="black" fillOpacity="0.22" />}
       {art?.under && <path d={art.under} fill="var(--garment-under)" />}
-      {material !== "none" && (
+      {/* A hanger photo already shows the hanger's shoulders: only the hook is drawn. */}
+      {material === "hook" && <Hook uid={uid} />}
+      {material !== "none" && material !== "hook" && (
         <>
           <path d={BAR} fill="none" stroke="black" strokeOpacity="0.25" strokeWidth="9.5" strokeLinecap="round" transform="translate(0.6 1.6)" />
           <path d={BAR} fill="none" stroke={bar} strokeWidth="8.5" strokeLinecap="round" />
@@ -584,10 +590,11 @@ function SideArt({ uid, kind, color, trim }: { uid: string; kind: GarmentKind; c
 }
 
 /**
- * Where the cloth sits: right up at the rail, so a cut-out that already carries
- * its own hanger hangs from its own hook instead of inside a second one.
+ * Where the cloth sits: just under the drawn hook. The cut-out has already lost
+ * the photo's own hook and anything holding it, so every piece hangs from the
+ * same hook at the same height.
  */
-const CLOTH_BOX = "inset-x-0 top-[4%] h-[92%]";
+const CLOTH_BOX = "inset-x-[3%] top-[10.5%] h-[88%]";
 /** Where a plain photo sits: narrower, and starting below the hanger's shoulders. */
 const PHOTO_BOX = "inset-x-[6%] top-[16%] h-[81%]";
 
@@ -649,6 +656,7 @@ export function ClothingRailHero({
   hanger = "wood",
   labels = DEFAULT_LABELS,
   onOpenChange,
+  festival = null,
   className,
   ...rest
 }: ClothingRailHeroProps) {
@@ -677,7 +685,7 @@ export function ClothingRailHero({
   const [brokenCloth, setBrokenCloth] = React.useState({} as Record<string, true>);
   const pendingOpen = React.useRef(-1);
   const pointer = React.useRef({ id: -1, index: -1, x: 0, y: 0, t: 0, moved: false, kind: "", swipe: 0, lastX: 0, lastT: 0, v: 0 });
-  const sideWidths = React.useMemo(() => items.map((item) => (item.image ? (item.sideImage ? 0.3 : 0.4) : SIDE[item.kind ?? "tee"].width)), [items]);
+  const sideWidths = React.useMemo(() => items.map((item) => (item.image ? (item.sideImage ? 0.3 : 0.7) : SIDE[item.kind ?? "tee"].width)), [items]);
   const live = React.useRef({ active: null as number | null, size, reduced, count, openIndex: null as number | null, carouselIndex: 0, sideWidths });
   live.current = { ...live.current, active, size, reduced, count, openIndex, sideWidths };
 
@@ -1091,11 +1099,15 @@ export function ClothingRailHero({
       className={`relative isolate w-full overflow-hidden bg-background text-foreground ${className ?? ""}`}
     >
       <Defs uid={uid} />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(120% 70% at 18% 0%, color-mix(in oklab, var(--color-foreground) 7%, transparent), transparent 62%), linear-gradient(to bottom, transparent 55%, color-mix(in oklab, var(--color-foreground) 5%, transparent))" }} />
+      {/* The boutique wall: ivory plaster lit by two warm spots, and a floor line. */}
+      <div aria-hidden="true" className="boutique-wall pointer-events-none absolute inset-0 -z-10" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full" style={{ background: "conic-gradient(from 180deg at 25% -8%, transparent 160deg, rgb(255 236 200 / 0.55) 172deg, rgb(255 236 200 / 0.0) 196deg, transparent 200deg), conic-gradient(from 180deg at 75% -8%, transparent 160deg, rgb(255 236 200 / 0.5) 168deg, rgb(255 236 200 / 0.0) 192deg, transparent 200deg)" }} />
+      {festival && <FestivalDecor id={festival} layer="wall" width={size.width} railY={railY} />}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[22%]" style={{ background: "linear-gradient(to bottom, transparent, rgb(122 92 46 / 0.10)), linear-gradient(to bottom, rgb(122 92 46 / 0.22) 0 1px, transparent 1px)" }} />
       {(eyebrow || heading) && (
-        <header className="relative z-10 flex flex-col items-center gap-2 px-6 pt-8 text-center">
-          {eyebrow && <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-muted-foreground">{eyebrow}</p>}
-          {heading && <h2 className="text-balance text-2xl font-medium tracking-tight sm:text-3xl">{heading}</h2>}
+        <header className="relative z-10 flex flex-col items-center gap-3 px-6 pt-10 text-center sm:pt-12">
+          {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+          {heading && <h2 className="text-balance font-serif text-3xl font-medium tracking-tight sm:text-[2.6rem]">{heading}</h2>}
         </header>
       )}
 
@@ -1114,16 +1126,22 @@ export function ClothingRailHero({
         onKeyDown={onKeyDown}
       >
         <div aria-hidden="true" data-rail className="pointer-events-none absolute inset-x-0 z-0" style={{ top: railY - railR, height: railR * 2 }}>
-          <div className="absolute inset-x-0 h-3 rounded-full bg-foreground/10 blur-[5px]" style={{ top: railR * 2 + 1 }} />
-          <div className="absolute inset-0 rounded-full" style={{ background: "linear-gradient(to bottom, color-mix(in oklab, var(--color-muted-foreground) 35%, white) 0%, white 18%, color-mix(in oklab, var(--color-muted-foreground) 70%, white) 38%, var(--color-muted-foreground) 62%, color-mix(in oklab, var(--color-muted-foreground) 55%, black) 100%)", boxShadow: "0 1px 0 color-mix(in oklab, var(--color-foreground) 18%, transparent)" }} />
-          <div className="absolute inset-0 rounded-full opacity-40 mix-blend-overlay" style={{ background: "repeating-linear-gradient(90deg, transparent 0 2px, color-mix(in oklab, white 40%, transparent) 2px 3px, transparent 3px 7px)" }} />
+          {/* Shadow the rail throws on the wall behind it. */}
+          <div className="absolute inset-x-[2%] h-4 rounded-full bg-[#3a1f17]/15 blur-[7px]" style={{ top: railR * 2 + 4 }} />
+          {/* Antique brass tube: bright line on top, warm core, dark underside. */}
+          <div className="absolute inset-x-[3%] inset-y-0 rounded-full" style={{ background: "linear-gradient(to bottom, #f6e7c4 0%, #fff8e6 14%, #d9b679 34%, #b08d57 58%, #7a5c2e 84%, #5e4522 100%)", boxShadow: "0 1px 0 rgb(58 31 23 / 0.25)" }} />
+          <div className="absolute inset-x-[3%] inset-y-0 rounded-full opacity-30 mix-blend-overlay" style={{ background: "repeating-linear-gradient(90deg, transparent 0 3px, rgb(255 255 255 / 0.5) 3px 4px, transparent 4px 11px)" }} />
           {[0, 1].map((side) => (
-            <div key={side} className="absolute top-1/2 h-7 w-4 -translate-y-1/2 rounded-[3px]" style={{ [side ? "right" : "left"]: 6, background: "linear-gradient(to right, color-mix(in oklab, var(--color-muted-foreground) 60%, white), var(--color-muted-foreground) 55%, color-mix(in oklab, var(--color-muted-foreground) 60%, black))", boxShadow: "0 3px 6px color-mix(in oklab, var(--color-foreground) 18%, transparent)" }}>
-              <span className="absolute left-1/2 top-1 size-1 -translate-x-1/2 rounded-full bg-foreground/35" />
-              <span className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-foreground/35" />
-            </div>
+            <React.Fragment key={side}>
+              {/* Drop rod to the ceiling, and the round flange it screws into. */}
+              <div className="absolute w-[3px] rounded-full" style={{ [side ? "right" : "left"]: "calc(3% + 14px)", bottom: "50%", height: railY + 40, background: "linear-gradient(to right, #f0dcae, #b08d57 55%, #6e5228)" }} />
+              <div className="absolute top-1/2 size-[18px] -translate-y-1/2 rounded-full" style={{ [side ? "right" : "left"]: "calc(3% + 6.5px)", background: "radial-gradient(circle at 35% 30%, #fff3d4, #c9a46a 45%, #6e5228 100%)", boxShadow: "0 3px 8px rgb(58 31 23 / 0.3)" }} />
+              {/* End cap. */}
+              <div className="absolute top-1/2 h-[calc(100%+6px)] w-2 -translate-y-1/2 rounded-full" style={{ [side ? "right" : "left"]: "calc(3% - 3px)", background: "linear-gradient(to bottom, #f6e7c4, #b08d57 50%, #5e4522)" }} />
+            </React.Fragment>
           ))}
         </div>
+        {festival && <FestivalDecor id={festival} layer="rail" width={size.width} railY={railY} />}
 
         {items.map((item, i) => {
           const kind = item.kind ?? "tee";
@@ -1134,9 +1152,8 @@ export function ClothingRailHero({
           const mediaSrc = cloth ?? item.image;
           const mask = mediaSrc ? `url("${mediaSrc}")` : silhouetteMask(kind, "front");
           const mediaBox = cloth ? CLOTH_BOX : PHOTO_BOX;
-          // Hangers do not all hang at the same height or perfectly square.
+          // Hangers never hang perfectly square.
           const hangTilt = ((i % 3) - 1) * 0.5;
-          const hangDrop = ((i % 4) - 1.5) * 0.6;
           return (
             <button
               key={item.id}
@@ -1166,14 +1183,14 @@ export function ClothingRailHero({
                 <span ref={(node) => { turns.current[i] = node; }} data-turn className="absolute inset-0 rounded-lg [transform-style:preserve-3d]" style={{ transform: `perspective(${PERSPECTIVE}px) rotateY(${REST}deg)`, opacity: item.image && !item.sideImage ? 1 : 0 }}>
                   {(["front", "back"] as const).map((side) => (
                     <span key={side} data-face={side} className="absolute inset-0 [backface-visibility:hidden]" style={{ transform: side === "back" ? "rotateY(180deg)" : undefined, ["--garment-color" as string]: color, ["--garment-under" as string]: mix(color, -0.42) }}>
-                      <Hanger uid={uid} side={side} kind={item.image ? null : kind} material={cloth ? "none" : hanger} />
+                      <Hanger uid={uid} side={side} kind={item.image ? null : kind} material={cloth ? "hook" : hanger} />
                       <span ref={side === "front" ? (node) => { drapes.current[i] = node; } : undefined} data-drape className="absolute inset-0 origin-top [transform:skewX(var(--drape,0deg))]" style={side === "back" ? { transform: "skewX(calc(var(--drape, 0deg) * -1))" } : undefined}>
                         {cloth ? (
                           <Cloth
                             src={cloth}
                             alt=""
                             onFail={() => setBrokenCloth((old) => (old[cloth] ? old : { ...old, [cloth]: true }))}
-                            style={{ transform: `rotate(${hangTilt}deg) translateY(${hangDrop}%)`, transformOrigin: "50% 0%" }}
+                            style={{ transform: `rotate(${hangTilt}deg)`, transformOrigin: "50% 0%" }}
                           />
                         ) : item.image ? (
                           <Photo src={(side === "back" ? item.backImage : undefined) ?? item.image} alt="" />
@@ -1185,11 +1202,11 @@ export function ClothingRailHero({
                     </span>
                   ))}
                 </span>
-                {item.tag && (
+                {item.tag && !cloth && (
                   <span ref={(node) => { tags.current[i] = node; }} aria-hidden="true" className="pointer-events-none absolute left-1/2 origin-top" style={{ top: (32 / VB_H) * h, transform: "rotate(-12deg)" }}>
-                    <span className="block h-[14px] w-px translate-x-[3px] bg-foreground/35" />
-                    <span className="block -translate-x-1/2 translate-x-[3px] whitespace-nowrap rounded-[3px] border border-foreground/10 bg-card px-1.5 pb-1 pt-2 text-[9px] font-semibold leading-none tracking-wide text-card-foreground shadow-[0_2px_6px_color-mix(in_oklab,var(--color-foreground)_18%,transparent)]">
-                      <span className="absolute left-1/2 top-[3px] size-[3px] -translate-x-1/2 rounded-full bg-foreground/30" />
+                    <span className="block h-[16px] w-px translate-x-[3px] bg-[#7a5c2e]/70" />
+                    <span className="relative block -translate-x-1/2 translate-x-[3px] whitespace-nowrap rounded-[2px] rounded-t-[7px] px-2 pb-1.5 pt-[11px] text-[10px] font-bold leading-none tracking-wide text-[#3a1f17] shadow-[0_3px_8px_rgb(58_31_23/0.28)]" style={{ background: "linear-gradient(160deg, #f1e2c4, #e2cb9f 60%, #d6bb88)" }}>
+                      <span className="absolute left-1/2 top-[4px] size-[4px] -translate-x-1/2 rounded-full bg-[#fbf8f3] ring-1 ring-[#7a5c2e]/50" />
                       {item.tag}
                     </span>
                   </span>
@@ -1203,15 +1220,17 @@ export function ClothingRailHero({
       {size.carousel && count > 1 && (
         <div className="relative z-10 mt-1 flex justify-center gap-1.5" role="group" aria-label={labels.show}>
           {items.map((item, i) => (
-            <button key={item.id} type="button" aria-label={`${labels.show} ${item.name}`} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring ${carouselIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
+            <button key={item.id} type="button" aria-label={`${labels.show} ${item.name}`} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring ${carouselIndex === i ? "w-7 bg-brass" : "w-1.5 bg-[#7a5c2e]/25 hover:bg-[#7a5c2e]/50"}`} />
           ))}
         </div>
       )}
 
-      <div className="relative z-10 flex flex-col items-center gap-4 px-6 pb-8 pt-4 text-center">
-        <div id={`${uid}-caption`} aria-live="polite" className="min-h-[3.25rem]">
-          <p key={current?.id ?? "caption"} className="animate-in fade-in text-sm font-medium [animation-duration:300ms] motion-reduce:animate-none">{current ? current.name : caption}</p>
-          {current?.description && <p key={`${current.id}-d`} className="mx-auto mt-1 max-w-[42ch] text-[13px] leading-relaxed text-muted-foreground">{current.description}</p>}
+      <div className="relative z-10 flex flex-col items-center gap-4 px-6 pb-10 pt-4 text-center">
+        <div id={`${uid}-caption`} aria-live="polite" className="min-h-[4rem]">
+          <div key={current?.id ?? "caption"} className={`animate-in fade-in slide-in-from-bottom-1 inline-flex flex-col items-center rounded-2xl px-5 py-2.5 [animation-duration:300ms] motion-reduce:animate-none ${current ? "bg-card/90 shadow-[var(--shadow-soft)] ring-1 ring-border backdrop-blur" : ""}`}>
+            <p className={current ? "font-serif text-lg font-medium leading-tight" : "text-sm font-medium text-muted-foreground"}>{current ? current.name : caption}</p>
+            {current?.description && <p className="mt-1 max-w-[42ch] text-[13px] font-semibold leading-relaxed text-brass-ink">{current.description}</p>}
+          </div>
         </div>
         {action}
       </div>
@@ -1368,7 +1387,7 @@ function Detail({ uid, item, index, total, hanger, cloth, labels, reduced, sourc
         <div ref={spinRef} className="absolute inset-0 [transform-style:preserve-3d]">
           {(["front", "back"] as const).map((face) => (
             <div key={face} className="absolute inset-0 [backface-visibility:hidden]" style={{ transform: face === "back" ? "rotateY(180deg)" : undefined, ["--garment-color" as string]: color, ["--garment-under" as string]: mix(color, -0.42) }}>
-              <Hanger uid={uid} side={face} kind={item.image ? null : kind} material={hanger} />
+              <Hanger uid={uid} side={face} kind={item.image ? null : kind} material={cloth ? "hook" : hanger} />
               {cloth ? (
                 <Cloth src={cloth} alt={face === "front" ? item.name : ""} />
               ) : item.image ? (

@@ -143,7 +143,7 @@ function CartContent() {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.05 }}
-                  className="flex gap-4 rounded-lg border border-border bg-card p-4"
+                  className="flex gap-4 rounded-2xl border border-border bg-card p-4"
                 >
                   <Link href={`/products/${product.slug}`} className="shrink-0">
                     <div className="relative h-28 w-24 overflow-hidden rounded-md bg-muted sm:h-32 sm:w-28">
@@ -220,7 +220,7 @@ function CartContent() {
         </div>
 
         <div className="lg:col-span-1">
-          <div className="sticky top-24 rounded-lg border border-border bg-card p-6">
+          <div className="sticky top-24 rounded-2xl border border-border bg-card p-6">
             <h2 className="font-serif text-lg font-medium">Order Summary</h2>
 
             <div className="mt-4 space-y-3 text-sm">

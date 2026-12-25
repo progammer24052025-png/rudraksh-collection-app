@@ -17,7 +17,7 @@ export function StoreTrust({ className }: { className?: string }) {
     : `${store.city}, ${store.state}`;
 
   return (
-    <div className={cn("rounded-lg border border-border bg-card p-4", className)}>
+    <div className={cn("rounded-2xl border border-border bg-card p-4", className)}>
       <div className="flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary">
           <Store className="h-4 w-4 text-sage-ink" />

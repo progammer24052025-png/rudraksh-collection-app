@@ -568,7 +568,7 @@ function OrdersTab() {
       ) : (
         <div className="space-y-4">
           {orders.map((order, orderIndex) => (
-            <div key={order.id || order.order_number || `order-${orderIndex}`} className="rounded-lg border border-border p-4">
+            <div key={order.id || order.order_number || `order-${orderIndex}`} className="rounded-2xl border border-border p-4">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-3">
@@ -997,7 +997,7 @@ function AccountContent() {
                   </div>
                 </div>
 
-                <div className="flex items-start justify-between gap-4 rounded-lg border border-border p-4">
+                <div className="flex items-start justify-between gap-4 rounded-2xl border border-border p-4">
                   <label htmlFor="new-arrival-emails" className="cursor-pointer">
                     <span className="block text-sm font-medium">New arrival emails</span>
                     <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">

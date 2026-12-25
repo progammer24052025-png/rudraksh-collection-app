@@ -13,7 +13,7 @@ export function AppIcon({ size, padding = 0.12 }: { size: number; padding?: numb
   const beads = 22;
 
   return (
-    <div style={{ width: size, height: size, display: "flex", position: "relative", background: "#FAF7F2" }}>
+    <div style={{ width: size, height: size, display: "flex", position: "relative", background: "#FBF8F3" }}>
       {Array.from({ length: beads }, (_, index) => {
         const angle = Math.PI / 2 + ((index + 0.5) / beads) * (Math.PI * 2 * 0.9) + Math.PI * 0.1;
         const x = centre + ring * Math.cos(angle);
@@ -28,7 +28,7 @@ export function AppIcon({ size, padding = 0.12 }: { size: number; padding?: numb
               width: bead * 2,
               height: bead * 2,
               borderRadius: bead,
-              background: index % 2 ? "#995C5C" : "#B07A7A",
+              background: index % 2 ? "#8E4337" : "#B07A7A",
             }}
           />
         );
@@ -41,7 +41,7 @@ export function AppIcon({ size, padding = 0.12 }: { size: number; padding?: numb
           width: bead * 2.8,
           height: bead * 2.8,
           borderRadius: bead * 1.4,
-          background: "#596650",
+          background: "#4F6146",
         }}
       />
       <div
@@ -55,7 +55,7 @@ export function AppIcon({ size, padding = 0.12 }: { size: number; padding?: numb
           fontSize: inner * 0.42,
           fontFamily: "serif",
           fontWeight: 700,
-          color: "#2D2A26",
+          color: "#3A1F17",
           lineHeight: 1.2,
         }}
       >

@@ -47,7 +47,7 @@ export function NotifyWhenBack({ productId }: { productId: string }) {
 
   if (!uid) {
     return (
-      <p className="rounded-lg border border-border p-3 text-sm text-muted-foreground">
+      <p className="rounded-2xl border border-border p-3 text-sm text-muted-foreground">
         <BellRing className="mr-1.5 inline h-4 w-4" />
         <Link href="/account" className="font-medium text-primary underline-offset-4 hover:underline">
           Sign in
@@ -92,7 +92,7 @@ export function NotifyWhenBack({ productId }: { productId: string }) {
 
   if (subscribed) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border p-3 text-sm">
         <span className="flex items-center gap-1.5">
           <Check className="h-4 w-4 text-sage-ink" /> We will email <strong>{email}</strong> when it is back.
         </span>
@@ -109,7 +109,7 @@ export function NotifyWhenBack({ productId }: { productId: string }) {
   }
 
   return (
-    <div className="rounded-lg border border-border p-3">
+    <div className="rounded-2xl border border-border p-3">
       <p className="flex items-center gap-1.5 text-sm font-medium">
         <BellRing className="h-4 w-4" /> Get an email when it is back in stock
       </p>

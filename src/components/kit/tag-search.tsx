@@ -67,7 +67,7 @@ export function TagSearch({
       </label>
 
       <div
-        className="relative rounded-lg border border-input bg-background p-2 transition-shadow focus-within:ring-2 focus-within:ring-sage-ink/50"
+        className="relative rounded-2xl border border-input bg-background p-2 transition-shadow focus-within:ring-2 focus-within:ring-sage-ink/50"
         onClick={() => inputRef.current?.focus()}
       >
         <div className="flex flex-wrap items-center gap-2">
@@ -112,7 +112,7 @@ export function TagSearch({
         </div>
 
         {open && filtered.length ? (
-          <ul className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-64 overflow-auto rounded-lg border border-border bg-card p-1 shadow-lg">
+          <ul className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-64 overflow-auto rounded-2xl border border-border bg-card p-1 shadow-lg">
             {filtered.map((tag) => (
               <li key={tag}>
                 <button

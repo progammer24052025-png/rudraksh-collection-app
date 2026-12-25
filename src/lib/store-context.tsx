@@ -12,6 +12,8 @@ export type ResolvedStore = typeof storeConfig & {
   /** Distance-based delivery rules, when the store has saved any. */
   shipping?: StoreSettings["shipping"];
   announcement: string;
+  /** The owner's note beside "Today at the counter", when saved. */
+  counterNote?: string;
   isLive: boolean;
   supportEmail: string;
   supportPhone: string;
@@ -24,7 +26,7 @@ export type ResolvedStore = typeof storeConfig & {
    * true only when the store has saved its own value in Admin → Settings, so a
    * placeholder GSTIN or phone number is never presented to shoppers as real.
    */
-  confirmed: { gstin: boolean; whatsapp: boolean; phone: boolean; address: boolean };
+  confirmed: { gstin: boolean; whatsapp: boolean; phone: boolean; address: boolean; hours: boolean };
 };
 
 /** Saved by the store itself, and not just the shipped placeholder. */
@@ -56,6 +58,8 @@ const buildResolved = (settings: StoreSettings | null): ResolvedStore => {
       whatsapp: isOwnValue(settings?.whatsapp, storeConfig.whatsapp),
       phone: isOwnValue(settings?.phone, storeConfig.phone),
       address: isOwnValue(settings?.address, storeConfig.address),
+      // Saved from Admin → Settings at all: only then is "Open now" shown.
+      hours: Boolean(settings?.openingHours?.trim()),
     },
   };
 };

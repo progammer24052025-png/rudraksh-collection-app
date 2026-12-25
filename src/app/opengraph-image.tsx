@@ -19,7 +19,7 @@ export default function OpengraphImage() {
     return {
       x: centre + ring * Math.cos(angle),
       y: centre + ring * Math.sin(angle),
-      colour: index % 2 ? "#995C5C" : "#B07A7A",
+      colour: index % 2 ? "#8E4337" : "#B07A7A",
     };
   });
 
@@ -31,7 +31,7 @@ export default function OpengraphImage() {
           height: "100%",
           display: "flex",
           alignItems: "center",
-          background: "#FAF7F2",
+          background: "#FBF8F3",
           padding: "0 70px",
           gap: 44,
         }}
@@ -51,8 +51,8 @@ export default function OpengraphImage() {
               }}
             />
           ))}
-          <div style={{ position: "absolute", left: centre - 20, top: centre + ring - 10, width: 40, height: 40, borderRadius: 20, background: "#596650" }} />
-          <div style={{ position: "absolute", left: centre - 3, top: centre + ring + 28, width: 6, height: 60, background: "#596650", borderRadius: 3 }} />
+          <div style={{ position: "absolute", left: centre - 20, top: centre + ring - 10, width: 40, height: 40, borderRadius: 20, background: "#4F6146" }} />
+          <div style={{ position: "absolute", left: centre - 3, top: centre + ring + 28, width: 6, height: 60, background: "#4F6146", borderRadius: 3 }} />
           <div
             style={{
               position: "absolute",
@@ -64,18 +64,18 @@ export default function OpengraphImage() {
               fontSize: 150,
               fontFamily: "serif",
               fontWeight: 700,
-              color: "#2D2A26",
+              color: "#3A1F17",
             }}
           >
             R
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ fontSize: 62, fontFamily: "serif", color: "#2D2A26", lineHeight: 1.05 }}>Rudraksh Collection</div>
-          <div style={{ fontSize: 26, letterSpacing: 5, textTransform: "uppercase", color: "#995C5C" }}>
+          <div style={{ fontSize: 62, fontFamily: "serif", color: "#3A1F17", lineHeight: 1.05 }}>Rudraksh Collection</div>
+          <div style={{ fontSize: 26, letterSpacing: 5, textTransform: "uppercase", color: "#8E4337" }}>
             Men · Women · Kids · Vadodara
           </div>
-          <div style={{ fontSize: 26, color: "#6B6560", marginTop: 12 }}>
+          <div style={{ fontSize: 26, color: "#6B5F57", marginTop: 12 }}>
             Trusted brands · Cash on delivery · Easy returns
           </div>
         </div>

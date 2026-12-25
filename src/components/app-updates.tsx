@@ -73,7 +73,7 @@ type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<
  * not installed already. On iPhone, which has no install prompt, it explains
  * Share → Add to Home Screen instead.
  */
-export function InstallAppButton({ className = "" }: { className?: string }) {
+export function InstallAppButton({ className = "", onDark = false }: { className?: string; onDark?: boolean }) {
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [ios, setIos] = useState(false);
   const [installed, setInstalled] = useState(true);
@@ -120,7 +120,11 @@ export function InstallAppButton({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={install}
-      className={`inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition-colors hover:bg-muted ${className}`}
+      className={`inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+        onDark
+          ? "border border-primary-foreground/25 bg-primary-foreground/5 text-primary-foreground hover:border-brass hover:text-brass"
+          : "border border-border bg-card text-foreground hover:bg-muted"
+      } ${className}`}
     >
       <Download className="h-4 w-4" /> Install the app
     </button>

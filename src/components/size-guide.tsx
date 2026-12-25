@@ -131,7 +131,7 @@ export function SizeGuide({
           <DialogDescription>{chart.intro}</DialogDescription>
         </DialogHeader>
 
-        <div className="inline-flex w-fit rounded-lg border border-border p-1" role="tablist" aria-label="Size chart">
+        <div className="inline-flex w-fit rounded-2xl border border-border p-1" role="tablist" aria-label="Size chart">
           {DEPARTMENTS.map((key) => (
             <button
               key={key}

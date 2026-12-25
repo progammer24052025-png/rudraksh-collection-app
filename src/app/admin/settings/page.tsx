@@ -36,6 +36,7 @@ type FormState = Required<
     | "googleBusinessUrl"
     | "instagram"
     | "announcement"
+    | "counterNote"
   >
 > & {
   freeShippingThreshold: string;
@@ -76,6 +77,7 @@ const DEFAULTS: FormState = {
   googleBusinessUrl: "",
   instagram: storeConfig.instagram,
   announcement: "",
+  counterNote: "",
   freeShippingThreshold: String(storeConfig.freeShippingThreshold),
   shippingFee: String(storeConfig.shippingFee),
   codAvailable: storeConfig.codAvailable,
@@ -212,6 +214,7 @@ export default function AdminSettingsPage() {
         googleBusinessUrl: form.googleBusinessUrl.trim(),
         instagram: form.instagram.trim(),
         announcement: form.announcement.trim(),
+        counterNote: form.counterNote.trim(),
         freeShippingThreshold: Number(form.freeShippingThreshold) || 0,
         shippingFee: Number(form.shippingFee) || 0,
         codAvailable: form.codAvailable,
@@ -532,6 +535,20 @@ export default function AdminSettingsPage() {
               onChange={(event) => setForm({ ...form, announcement: event.target.value })}
               placeholder="Free shipping on orders above ₹999"
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Your note on the home page (optional)</Label>
+            <Textarea
+              rows={2}
+              maxLength={180}
+              value={form.counterNote}
+              onChange={(event) => setForm({ ...form, counterNote: event.target.value })}
+              placeholder="Just in this week: soft cotton kurtas for the wedding season."
+            />
+            <p className="text-xs text-muted-foreground">
+              Shown beside “Today at the counter”, signed with the shop&apos;s name. Leave it empty and no note is shown.
+            </p>
           </div>
 
           <div className="grid gap-4 border-t border-border pt-6 sm:grid-cols-2">

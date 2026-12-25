@@ -311,6 +311,108 @@ function opaqueBounds(data: Uint8ClampedArray, width: number, height: number) {
   return { bounds: maxX < 0 ? null : ({ minX, minY, maxX, maxY } as CutoutBounds), kept };
 }
 
+/** Sliding min (erode) or max (dilate) over a square window, as two 1-D passes. */
+function morph(mask: Uint8Array, width: number, height: number, radius: number, grow: boolean) {
+  const pass = (source: Uint8Array, horizontal: boolean) => {
+    const out = new Uint8Array(source.length);
+    const lines = horizontal ? height : width;
+    const span = horizontal ? width : height;
+    for (let line = 0; line < lines; line += 1) {
+      const at = (step: number) => (horizontal ? line * width + step : step * width + line);
+      // Running count of set pixels inside the window.
+      let count = 0;
+      for (let step = 0; step < Math.min(span, radius); step += 1) count += source[at(step)];
+      for (let step = 0; step < span; step += 1) {
+        const enter = step + radius;
+        const leave = step - radius - 1;
+        if (enter < span) count += source[at(enter)];
+        if (leave >= 0) count -= source[at(leave)];
+        const window = Math.min(span - 1, step + radius) - Math.max(0, step - radius) + 1;
+        out[at(step)] = grow ? (count > 0 ? 1 : 0) : count === window ? 1 : 0;
+      }
+    }
+    return out;
+  };
+  return pass(pass(mask, true), false);
+}
+
+/** Labels 4-connected regions; returns the label per pixel and each region's size. */
+function regions(mask: Uint8Array, width: number, height: number) {
+  const labels = new Int32Array(mask.length);
+  const sizes: number[] = [0];
+  const queue = new Int32Array(mask.length);
+  for (let start = 0; start < mask.length; start += 1) {
+    if (!mask[start] || labels[start]) continue;
+    const label = sizes.length;
+    let head = 0;
+    let tail = 0;
+    queue[tail++] = start;
+    labels[start] = label;
+    let size = 0;
+    while (head < tail) {
+      const index = queue[head++];
+      size += 1;
+      const x = index % width;
+      const visit = (next: number) => {
+        if (mask[next] && !labels[next]) {
+          labels[next] = label;
+          queue[tail++] = next;
+        }
+      };
+      if (x > 0) visit(index - 1);
+      if (x < width - 1) visit(index + 1);
+      if (index >= width) visit(index - width);
+      if (index < mask.length - width) visit(index + width);
+    }
+    sizes.push(size);
+  }
+  return { labels, sizes };
+}
+
+/**
+ * Keeps the garment and drops what is only joined to it by a thread: the hand
+ * holding the hanger, the hanger's own wire hook, price-tag strings, ribbons and
+ * specks of backdrop. The piece is shrunk until those thin links snap, the big
+ * pieces are kept, and it is grown back inside its original outline, so the
+ * garment's own edge is untouched.
+ *
+ * Returns false when the photo is not one clean piece: several separate items
+ * (a flat-lay or a pack), or so much clutter that the cut-out fell apart.
+ */
+export function keepGarment(data: Uint8ClampedArray, width: number, height: number) {
+  const total = width * height;
+  const solid = new Uint8Array(total);
+  for (let index = 0; index < total; index += 1) solid[index] = data[index * 4 + 3] > 8 ? 1 : 0;
+
+  const radius = Math.max(2, Math.round(Math.max(width, height) * 0.0045));
+  const core = morph(solid, width, height, radius, false);
+  const { labels, sizes } = regions(core, width, height);
+  const largest = Math.max(0, ...sizes);
+  if (!largest) return false;
+  const big = sizes.filter((size) => size >= largest * 0.2).length;
+  if (big > 2) return false;
+  // A separate sleeve or the hanger bar of a wide piece can be its own region;
+  // anything a fifth the size of the body or more stays.
+  const keep = new Uint8Array(total);
+  for (let index = 0; index < total; index += 1) {
+    const label = labels[index];
+    if (label && sizes[label] >= largest * 0.2) keep[index] = 1;
+  }
+  const body = morph(keep, width, height, radius + 1, true);
+  let before = 0;
+  let dropped = 0;
+  for (let index = 0; index < total; index += 1) {
+    if (!solid[index]) continue;
+    before += 1;
+    if (!body[index]) {
+      data[index * 4 + 3] = 0;
+      dropped += 1;
+    }
+  }
+  // A hand and a few strings are a small share; losing more means the piece itself broke up.
+  return dropped <= before * 0.16;
+}
+
 /**
  * One pass of the above, with a second, tighter attempt when the first one ate
  * almost the whole frame (a garment close in tone to its backdrop), and a loose
@@ -350,6 +452,7 @@ export function cutoutPixels(
   }
 
   applyCutout(data, width, height, mask.removed);
+  if (!keepGarment(data, width, height)) return null;
   if (edgesTouched(data, width, height) >= 3) return null;
   const opaque = opaqueBounds(data, width, height);
   if (!opaque.bounds || opaque.kept / mask.total < 0.02) return null;

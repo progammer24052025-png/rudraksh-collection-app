@@ -15,7 +15,7 @@ import { toast } from "sonner";
 
 function WishlistContent() {
   const [products, setProducts] = useState<Product[]>([]);
-  const { addItem } = useCart();
+  const { addItem, openBag } = useCart();
   const { ids: wishlist, remove } = useWishlist();
 
   const [loaded, setLoaded] = useState(false);
@@ -78,8 +78,10 @@ function WishlistContent() {
               <Button
                 size="sm" className="mt-2 w-full"
                 onClick={() => {
-                  addItem(product.id, product.sizes[0] || "Free Size", product.colors[0]?.name || "", 1);
-                  toast.success("Added to cart");
+                  const size = product.sizes[0] || "Free Size";
+                  const color = product.colors[0]?.name || "";
+                  addItem(product.id, size, color, 1);
+                  openBag(`${product.id}|${size}|${color}`);
                 }}
               >
                 <ShoppingBag className="mr-1.5 h-3.5 w-3.5" /> Add to Cart

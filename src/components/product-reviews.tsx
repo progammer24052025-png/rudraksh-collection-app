@@ -160,7 +160,7 @@ export function ProductReviews({ productId }: { productId: string }) {
             </p>
           )}
 
-          <div className="mt-5 rounded-lg border border-border bg-card p-4">
+          <div className="mt-5 rounded-2xl border border-border bg-card p-4">
             <p className="flex items-center gap-1.5 text-sm font-medium">
               <BadgeCheck className="h-4 w-4 text-sage-ink" /> Verified buyers only
             </p>
@@ -178,7 +178,7 @@ export function ProductReviews({ productId }: { productId: string }) {
 
         <div>
           {eligible && formOpen && (
-            <div className="mb-6 rounded-lg border border-border bg-card p-4">
+            <div className="mb-6 rounded-2xl border border-border bg-card p-4">
               <p className="text-sm font-medium">How was it?</p>
               <div className="mt-2">
                 <StarInput value={rating} onChange={setRating} />

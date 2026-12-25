@@ -150,7 +150,7 @@ export function ImageDropzone({
       </div>
 
       <div className="flex items-center gap-2">
-        <div className="flex h-10 flex-1 items-center gap-2 rounded-lg border border-input bg-background px-3">
+        <div className="flex h-10 flex-1 items-center gap-2 rounded-2xl border border-input bg-background px-3">
           <Link2 className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
           <Input
             value={urlDraft}
@@ -178,7 +178,7 @@ export function ImageDropzone({
             return (
               <li
                 key={`${src}-${index}`}
-                className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2"
+                className="flex items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

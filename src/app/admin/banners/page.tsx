@@ -54,6 +54,7 @@ const PLACEMENTS: { value: BannerPlacement; label: string }[] = [
   { value: "home_offers", label: "Homepage — offers section" },
   { value: "announcement", label: "Header announcement bar" },
   { value: "cart", label: "Cart — offer strip" },
+  { value: "festival_stage", label: "Homepage — festival stage (top of page during festivals)" },
 ];
 
 const toDateInput = (iso?: string | null) => (iso ? iso.slice(0, 10) : "");

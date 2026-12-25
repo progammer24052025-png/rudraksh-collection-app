@@ -231,6 +231,8 @@ export interface StoreSettings {
   codAvailable?: boolean;
   razorpayEnabled?: boolean;
   announcement?: string;
+  /** The owner's own note beside "Today at the counter" on the home page. */
+  counterNote?: string;
   gstin?: string;
   pan?: string;
   cin?: string;
@@ -281,7 +283,7 @@ export interface Coupon {
   updated_at?: string;
 }
 
-export type BannerPlacement = "home_offers" | "announcement" | "cart";
+export type BannerPlacement = "home_offers" | "announcement" | "cart" | "festival_stage";
 
 export interface Banner {
   id: string;

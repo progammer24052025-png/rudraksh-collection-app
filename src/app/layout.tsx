@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { Fraunces, Manrope } from "next/font/google";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/lib/auth-context";
 import { CartProvider } from "@/lib/cart-context";
@@ -11,6 +12,12 @@ import { FirstOrderOffer } from "@/components/first-order-offer";
 import { SiteInsights } from "@/components/site-insights";
 import { StoreAnalytics } from "@/components/store-analytics";
 import { AppUpdates } from "@/components/app-updates";
+import { BagDrawer } from "@/components/bag-drawer";
+
+// Self-hosted at build time: no request to Google from the visitor's phone,
+// and no flash of the wrong font while a stylesheet loads.
+const display = Fraunces({ subsets: ["latin"], variable: "--font-display", display: "swap", axes: ["SOFT", "opsz"] });
+const body = Manrope({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -66,7 +73,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#faf7f2",
+  themeColor: "#fbf8f3",
 };
 
 /** A value the store saved itself, and not the placeholder shipped in config. */
@@ -121,7 +128,7 @@ function storeJsonLd(settings: Awaited<ReturnType<typeof getStoreSettings>>) {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const organisationJsonLd = storeJsonLd(await getStoreSettings().catch(() => null));
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body className="antialiased">
         <a
           href="#main"
@@ -134,6 +141,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <CartProvider>
               <AccountSync />
               {children}
+              <BagDrawer />
               <FirstOrderOffer />
             </CartProvider>
           </AuthProvider>

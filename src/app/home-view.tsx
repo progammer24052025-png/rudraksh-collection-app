@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "@/components/store-image";
 import { useState, useEffect, useRef } from "react";
-import dynamic from "next/dynamic";
 import { ArrowRight, MapPin, Phone, Clock, Sparkles, Heart, Truck, Shield, RotateCcw } from "lucide-react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -13,105 +12,19 @@ import { useCart } from "@/lib/cart-context";
 import { ScrollStory } from "@/components/scroll-story";
 import { effectivePrice, fetchProducts, formatPrice, type Product } from "@/lib/store-data";
 import { ShopByCategory } from "@/components/shop-by-category";
+import { ShopWindow } from "@/components/home/shop-window";
+import { CounterStack } from "@/components/home/counter-stack";
+import { FestivalStage } from "@/components/home/festival-stage";
 import { useStore } from "@/lib/store-context";
 import { OffersBanner } from "@/components/kit/offers-banner";
 import { BrandCarousel } from "@/components/brand-carousel";
 import { ClothingRailHero, useClothItems, type RailGarment } from "@/components/ui/product-rail-gallery";
+import { useFestival } from "@/lib/festivals";
+import { MirrorLook, type MirrorPiece } from "@/components/mirror-look";
 import { subscribeBanners, isBannerLive } from "@/lib/firebase";
 import type { Banner } from "@/lib/types";
 import type { GoogleRating } from "@/lib/server/google-rating";
 import { StarRating } from "@/components/star-rating";
-
-/**
- * three.js is ~600 kB before it draws anything. Loading it dynamically keeps
- * it out of the route's initial bundle, so the hero copy and buttons paint
- * first and the canvas arrives after the page is interactive.
- */
-const Hero3D = dynamic(() => import("@/components/hero-3d").then((mod) => mod.Hero3D), {
-  ssr: false,
-  loading: () => null,
-});
-
-/**
- * Whether this device should get the 3D hero at all. Phones, data-saver mode,
- * reduced-motion preferences and low-power hardware get the plain hero: the
- * headline and buttons are what sell, and ~600 kB of WebGL on a budget phone
- * only delays them.
- */
-function canRender3D(): boolean {
-  if (typeof window === "undefined") return false;
-  if (window.innerWidth < 1024) return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  const nav = navigator as Navigator & {
-    connection?: { saveData?: boolean; effectiveType?: string };
-    deviceMemory?: number;
-  };
-  if (nav.connection?.saveData) return false;
-  if (nav.connection?.effectiveType && /(^|-)2g$|^3g$/.test(nav.connection.effectiveType)) return false;
-  if (typeof nav.deviceMemory === "number" && nav.deviceMemory < 4) return false;
-  if (typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency < 4) return false;
-  return true;
-}
-
-function Hero3DLazy({ scrollProgress }: { scrollProgress: React.MutableRefObject<number> }) {
-  const [enabled, setEnabled] = useState(false);
-  useEffect(() => { setEnabled(canRender3D()); }, []);
-  if (!enabled) return null;
-  return <Hero3D scrollProgress={scrollProgress} />;
-}
-
-function HeroSection({ scrollProgress }: { scrollProgress: React.MutableRefObject<number> }) {
-  const storeConfig = useStore();
-  return (
-    <section data-hero-scale className="relative flex min-h-[85vh] items-center overflow-hidden bg-cream">
-      {/* 3D background */}
-      <Hero3DLazy scrollProgress={scrollProgress} />
-
-      {/* Gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/70 to-background/30" />
-
-      {/* Content */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          {/* The page's one heading names the shop, what it sells and where, so
-              searches for the shop's name or "clothing store Vadodara" match it. */}
-          <h1 data-reveal className="mb-4 font-sans text-sm font-medium uppercase tracking-[0.2em] text-sage-ink">
-            {storeConfig.name} — Clothing for Men, Women &amp; Kids in {storeConfig.city}
-          </h1>
-          <p data-reveal className="font-serif text-5xl font-medium leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
-            Everyday Style.
-            <br />
-            <em className="text-rose-ink">For the Whole Family.</em>
-          </p>
-          <p data-reveal className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
-            Comfortable everyday clothes and festive ethnic wear for men, women and kids —
-            chosen with care, at fair prices.
-          </p>
-          <div data-reveal className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="gap-2 rounded-full px-8">
-              <Link href="/products">
-                Explore the Collection
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="rounded-full px-8">
-              <Link href="/brands">Discover Our Brands</Link>
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce text-muted-foreground">
-        <div className="h-8 w-5 rounded-full border-2 border-muted-foreground/30">
-          <div className="mx-auto mt-1.5 h-2 w-1 rounded-full bg-muted-foreground/50" />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-
 
 /**
  * Reference #10 — Offers banner. Rendered from Admin → Banners, so an empty
@@ -192,32 +105,44 @@ function NewOnTheRail({ products }: { products: Product[] }) {
   // More candidates than slots: pieces whose photos cannot be separated (lifestyle shots)
   // are skipped, so everything on the rail hangs as cloth.
   const cloth = useClothItems(candidates, 6, 2, required);
+  const festival = useFestival();
 
   if (candidates.length === 0) return null;
   if (!cloth.ready) {
     return (
-      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-busy="true">
-        <div className="h-[420px] animate-pulse rounded-2xl bg-secondary/40" />
+      <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8" aria-busy="true">
+        <div className="boutique-wall h-[460px] animate-pulse rounded-[28px]" />
         <span className="sr-only">Loading new arrivals</span>
       </section>
     );
   }
   if (cloth.items.length === 0) return null;
 
+  // The mirror under the rail: the same clean pieces, ready to try together.
+  const byId = new Map(products.map((product) => [product.id, product]));
+  const mirrorPieces: MirrorPiece[] = cloth.items.flatMap((item) => {
+    const product = byId.get(item.id);
+    if (!product || !item.cutout || product.stock <= 0) return [];
+    return [{ id: product.id, productId: product.id, name: product.name, image: item.cutout, price: effectivePrice(product), sizes: product.sizes, colour: product.colors[0]?.name ?? "" }];
+  });
+
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-7xl space-y-6 px-4 pt-10 sm:px-6 lg:px-8">
       <ClothingRailHero
+        className="rounded-[28px] shadow-[var(--shadow-soft)] ring-1 ring-[#7a5c2e]/15"
         hanger="wood"
-        eyebrow="New this week"
-        heading="New on the rail"
-        caption="Move along the rail, or open a piece to shop it."
+        festival={festival?.id}
+        eyebrow={festival?.eyebrow ?? "New this week"}
+        heading={festival?.heading ?? "New on the rail"}
+        caption={festival?.caption ?? "Move along the rail, or open a piece to shop it."}
         items={cloth.items}
         action={
-          <Button asChild>
-            <Link href="/products">Shop all pieces</Link>
+          <Button asChild size="lg" className="gap-2 px-8">
+            <Link href="/products">Shop all pieces <ArrowRight className="h-4 w-4" /></Link>
           </Button>
         }
       />
+      <MirrorLook pieces={mirrorPieces} />
     </section>
   );
 }
@@ -229,21 +154,21 @@ function FeaturedProducts({ products }: { products: Product[] }) {
   if (display.length === 0) return null;
 
   return (
-    <section className="border-y border-border bg-secondary/20 py-20">
+    <section className="py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div data-reveal className="mb-12 flex items-end justify-between">
           <div>
-            <p className="text-sm font-medium uppercase tracking-[0.2em] text-sage-ink">New Arrivals</p>
-            <h2 className="mt-3 font-serif text-3xl font-medium sm:text-4xl">Fresh for This Season</h2>
+            <p className="eyebrow eyebrow-start">New Arrivals</p>
+            <h2 className="mt-3 font-serif text-3xl font-medium sm:text-[2.6rem]">Fresh for This Season</h2>
           </div>
-          <Button asChild variant="ghost" className="hidden gap-1 sm:flex">
+          <Button asChild variant="outline" className="hidden gap-1 sm:flex">
             <Link href="/products">
               View All <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
         </div>
 
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
           {display.map((product, idx) => (
             <ProductCard key={product.id} product={product} index={idx} />
           ))}
@@ -255,12 +180,12 @@ function FeaturedProducts({ products }: { products: Product[] }) {
 
 function QualityStory() {
   return (
-    <section className="py-20">
+    <section className="paper-grain bg-cream py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div data-reveal>
-            <p className="text-sm font-medium uppercase tracking-[0.2em] text-sage-ink">Our Promise</p>
-            <h2 className="mt-3 font-serif text-3xl font-medium leading-snug sm:text-4xl">
+            <p className="eyebrow eyebrow-start">Our Promise</p>
+            <h2 className="mt-3 font-serif text-3xl font-medium leading-snug sm:text-[2.6rem]">
               Comfort They Forget They&apos;re Wearing
             </h2>
             <p className="mt-5 leading-relaxed text-muted-foreground">
@@ -270,26 +195,26 @@ function QualityStory() {
             </p>
             <div className="mt-8 grid grid-cols-3 gap-6">
               <div className="text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-sage/10">
-                  <Heart className="h-6 w-6 text-sage-ink" />
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-card shadow-[var(--shadow-soft)] ring-1 ring-brass/40">
+                  <Heart className="h-6 w-6 text-bead" />
                 </div>
                 <p className="mt-3 text-sm font-medium">Gentle Fabrics</p>
               </div>
               <div className="text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose/10">
-                  <Sparkles className="h-6 w-6 text-rose-ink" />
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-card shadow-[var(--shadow-soft)] ring-1 ring-brass/40">
+                  <Sparkles className="h-6 w-6 text-bead" />
                 </div>
                 <p className="mt-3 text-sm font-medium">Thoughtful Design</p>
               </div>
               <div className="text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-saffron/10">
-                  <Shield className="h-6 w-6 text-saffron-ink" />
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-card shadow-[var(--shadow-soft)] ring-1 ring-brass/40">
+                  <Shield className="h-6 w-6 text-bead" />
                 </div>
                 <p className="mt-3 text-sm font-medium">Trusted Brands</p>
               </div>
             </div>
           </div>
-          <div data-parallax="0.15" className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted">
+          <div data-parallax="0.15" className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-muted shadow-[var(--shadow-lift)] ring-8 ring-card">
             <Image
               src="https://images.unsplash.com/photo-1596870230751-ebdfce98ec42?w=700&h=900&fit=crop"
               alt="Clothing detail"
@@ -307,42 +232,42 @@ function QualityStory() {
 function StoreVisit() {
   const storeConfig = useStore();
   return (
-    <section className="border-t border-border bg-secondary/30 py-20">
+    <section className="py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div data-reveal className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-medium uppercase tracking-[0.2em] text-sage-ink">Visit Us</p>
-          <h2 className="mt-3 font-serif text-3xl font-medium sm:text-4xl">See It, Feel It, Love It</h2>
+        <div data-reveal className="boutique-wall mx-auto max-w-5xl rounded-[28px] px-6 py-14 text-center ring-1 ring-[#7a5c2e]/15 sm:px-14">
+          <p className="eyebrow">Visit Us</p>
+          <h2 className="mt-3 font-serif text-3xl font-medium sm:text-[2.6rem]">See It, Feel It, Love It</h2>
           <p className="mt-4 text-muted-foreground">
             Visit our store in {storeConfig.location} to explore the full collection in person.
           </p>
           {/* Plain words about the shop: what search engines read to decide which
               local searches it answers. Kept true and specific, not keyword-stuffed. */}
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             {storeConfig.name} is a family clothing shop in {storeConfig.city}, Gujarat, near
             Khodiyar Nagar on New VIP Road. We stock men&apos;s wear, women&apos;s wear, and boys&apos;,
             girls&apos; and baby clothes — everyday, casual and festive ethnic outfits — from trusted
             Indian brands. Order online with cash on delivery, or come in to try sizes.
           </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <MapPin className="h-4 w-4" /> {storeConfig.location}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3 text-sm font-semibold text-foreground/80">
+            <span className="flex items-center gap-1.5 rounded-full bg-card/80 px-3.5 py-1.5 ring-1 ring-border">
+              <MapPin className="h-4 w-4 text-brass-ink" /> {storeConfig.location}
             </span>
             {storeConfig.openingHours && (
-              <span className="flex items-center gap-1.5">
-                <Clock className="h-4 w-4" /> {storeConfig.openingHours}
+              <span className="flex items-center gap-1.5 rounded-full bg-card/80 px-3.5 py-1.5 ring-1 ring-border">
+                <Clock className="h-4 w-4 text-brass-ink" /> {storeConfig.openingHours}
               </span>
             )}
             {storeConfig.phone && (
-              <a href={`tel:${storeConfig.phone}`} className="flex items-center gap-1.5 hover:text-foreground">
-                <Phone className="h-4 w-4" /> {storeConfig.phone}
+              <a href={`tel:${storeConfig.phone}`} className="flex items-center gap-1.5 rounded-full bg-card/80 px-3.5 py-1.5 ring-1 ring-border hover:text-bead">
+                <Phone className="h-4 w-4 text-brass-ink" /> {storeConfig.phone}
               </a>
             )}
           </div>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg" className="rounded-full px-8">
+            <Button asChild size="lg" className="px-8">
               <Link href="/visit">Plan Your Visit</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="rounded-full px-8">
+            <Button asChild size="lg" variant="outline" className="px-8">
               <Link href="/directions">Get Directions</Link>
             </Button>
           </div>
@@ -361,13 +286,13 @@ function TrustBar({ googleRating }: { googleRating: GoogleRating | null }) {
   ];
 
   return (
-    <section className="border-t border-border py-12">
+    <section className="border-t border-border bg-card py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div data-stagger className="grid grid-cols-2 gap-6 lg:grid-cols-4">
           {items.map((item, i) => (
             <div key={i} className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted">
-                <item.icon className="h-5 w-5 text-foreground/60" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent ring-1 ring-brass/30">
+                <item.icon className="h-5 w-5 text-brass-ink" />
               </div>
               <div>
                 <p className="text-sm font-medium">{item.label}</p>
@@ -381,7 +306,7 @@ function TrustBar({ googleRating }: { googleRating: GoogleRating | null }) {
               href={googleRating.mapsUrl ?? undefined}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 transition-colors hover:border-foreground/30"
+              className="flex items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2 transition-colors hover:border-foreground/30"
               aria-label={`Rated ${googleRating.rating.toFixed(1)} out of 5 from ${googleRating.count} Google reviews. Read them on Google Maps.`}
             >
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-base font-semibold">
@@ -413,21 +338,17 @@ function TrustBar({ googleRating }: { googleRating: GoogleRating | null }) {
 }
 
 function HomePageContent({ googleRating }: { googleRating: GoogleRating | null }) {
-  const scrollProgress = useRef(0);
   const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const festival = useFestival();
 
   useEffect(() => {
-    const onScroll = () => {
-      scrollProgress.current = Math.min(window.scrollY / window.innerHeight, 1);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    // The whole live catalogue: the rail needs every ticked new arrival, not
-    // just the latest few products.
-    fetchProducts().then(r => setProducts(r.products)).catch(() => {});
+    // The whole live catalogue: the window, the counter and the rail need every
+    // ticked new arrival, not just the latest few products.
+    fetchProducts()
+      .then((result) => setProducts(result.products))
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -435,11 +356,13 @@ function HomePageContent({ googleRating }: { googleRating: GoogleRating | null }
       <Header />
       <ScrollStory>
         <main id="main">
-          <HeroSection scrollProgress={scrollProgress} />
+          {/* Festival days put the festival stage at the top; every other day, the shop window. */}
+          {festival ? <FestivalStage festival={festival} products={products} /> : <ShopWindow products={products} loading={loading} />}
+          <CounterStack products={products} />
           <BannerSection />
           <NewOnTheRail products={products} />
           <BrandCarousel />
-          <ShopByCategory />
+          <ShopByCategory products={products} />
           <FeaturedProducts products={products} />
           <QualityStory />
           <StoreVisit />

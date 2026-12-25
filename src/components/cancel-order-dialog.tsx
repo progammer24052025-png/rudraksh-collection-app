@@ -144,7 +144,7 @@ export function CancelOrderDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="rounded-lg border border-border">
+        <div className="rounded-2xl border border-border">
           <label className="flex cursor-pointer items-center gap-3 border-b border-border bg-muted/40 px-3 py-2.5 text-sm font-medium">
             <Checkbox
               checked={allSelected ? true : someSelected ? "indeterminate" : false}

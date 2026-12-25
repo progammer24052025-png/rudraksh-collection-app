@@ -63,17 +63,17 @@ export function OrderBill({
   return (
     <div
       ref={sheet}
-      className={`print-area relative overflow-hidden rounded-xl border border-[#EAE3D9] bg-white text-[#2D2A26] ${className}`}
+      className={`print-area relative overflow-hidden rounded-xl border border-[#EAE3D9] bg-white text-[#3A1F17] ${className}`}
     >
       <SealWatermark />
-      <div className="h-1.5 w-full bg-[linear-gradient(90deg,#995C5C,#C28585_45%,#8B9A7D)]" />
+      <div className="h-1.5 w-full bg-[linear-gradient(90deg,#8E4337,#B5655A_45%,#7F9274)]" />
 
       <div className="relative p-6 sm:p-9 print:p-7">
         {/* Letterhead */}
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div>
             <BrandLockup name={store.name} tagline={store.tagline} />
-            <div className="mt-3 space-y-0.5 pl-[58px] text-[11px] leading-relaxed text-[#6B6560]">
+            <div className="mt-3 space-y-0.5 pl-[58px] text-[11px] leading-relaxed text-[#6B5F57]">
               {storeLines.map((line) => (
                 <p key={line} className="whitespace-pre-line">
                   {line}
@@ -83,14 +83,14 @@ export function OrderBill({
           </div>
 
           {/* Hang tag: the document's identity. */}
-          <div className="relative rounded-lg border border-[#D9C9B6] bg-[#FAF7F2] px-5 pb-3 pt-5 text-right">
+          <div className="relative rounded-2xl border border-[#D9C9B6] bg-[#FBF8F3] px-5 pb-3 pt-5 text-right">
             <span
               aria-hidden
               className="absolute left-1/2 top-1.5 h-2 w-2 -translate-x-1/2 rounded-full border border-[#D9C9B6] bg-white"
             />
-            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#995C5C]">{documentTitle()}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#8E4337]">{documentTitle()}</p>
             <p className="mt-1 font-mono text-sm font-semibold">{order.order_number}</p>
-            <p className="mt-0.5 text-[11px] text-[#6B6560]">
+            <p className="mt-0.5 text-[11px] text-[#6B5F57]">
               {issued.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
             </p>
           </div>
@@ -101,9 +101,9 @@ export function OrderBill({
         {/* Parties */}
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#596650]">Billed to</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#4F6146]">Billed to</p>
             <p className="mt-1.5 font-serif text-base">{order.customer_name || "Guest"}</p>
-            <div className="mt-1 space-y-0.5 text-xs leading-relaxed text-[#6B6560]">
+            <div className="mt-1 space-y-0.5 text-xs leading-relaxed text-[#6B5F57]">
               {order.address ? <p>{order.address}</p> : null}
               <p>
                 {[order.city, order.state].filter(Boolean).join(", ")}
@@ -113,7 +113,7 @@ export function OrderBill({
             </div>
           </div>
           <div className="sm:text-right">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#596650]">{payment.label}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#4F6146]">{payment.label}</p>
             <p className="mt-1.5 text-sm font-medium">{payment.value}</p>
             {order.payment_status ? (
               <span
@@ -130,7 +130,7 @@ export function OrderBill({
         {/* Items */}
         <table className="mt-7 print:mt-5 w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="bg-[#F5EFE6] text-[10px] uppercase tracking-[0.16em] text-[#6B6560]">
+            <tr className="bg-[#F6EFE4] text-[10px] uppercase tracking-[0.16em] text-[#6B5F57]">
               <th className="rounded-l-md px-3 py-2 font-semibold">Item</th>
               <th className="px-3 py-2 text-right font-semibold">Rate</th>
               <th className="px-3 py-2 text-right font-semibold">Qty</th>
@@ -140,7 +140,7 @@ export function OrderBill({
           <tbody>
             {items.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-3 py-4 text-xs text-[#6B6560]">
+                <td colSpan={4} className="px-3 py-4 text-xs text-[#6B5F57]">
                   No items on this bill.
                 </td>
               </tr>
@@ -151,7 +151,7 @@ export function OrderBill({
                   <tr key={`${item.name}-${index}`} className="break-inside-avoid border-b border-[#EFE8DE] align-top">
                     <td className="px-3 py-3">
                       <span className="block font-medium">{item.name}</span>
-                      {meta ? <span className="mt-0.5 block text-[11px] text-[#6B6560]">{meta}</span> : null}
+                      {meta ? <span className="mt-0.5 block text-[11px] text-[#6B5F57]">{meta}</span> : null}
                     </td>
                     <td className="px-3 py-3 text-right tabular-nums">{money(item.price)}</td>
                     <td className="px-3 py-3 text-right tabular-nums">{item.quantity}</td>
@@ -165,7 +165,7 @@ export function OrderBill({
 
         {/* Totals, on a hang tag */}
         <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-          <p className="text-[11px] leading-relaxed text-[#6B6560]">
+          <p className="text-[11px] leading-relaxed text-[#6B5F57]">
             {pieces} {pieces === 1 ? "piece" : "pieces"} in this order
           </p>
           <div className="relative w-full max-w-xs break-inside-avoid rounded-xl border border-dashed border-[#C9A9A9] bg-[#FDFBF8] px-5 pb-4 pt-6">
@@ -174,7 +174,7 @@ export function OrderBill({
               .filter((line) => line.label !== "Total")
               .map((line) => (
                 <div key={line.label} className="flex items-baseline justify-between gap-3 py-0.5 text-xs">
-                  <span className={line.muted ? "text-[#6B6560]" : "text-[#2D2A26]"}>{line.label}</span>
+                  <span className={line.muted ? "text-[#6B5F57]" : "text-[#3A1F17]"}>{line.label}</span>
                   <span className="tabular-nums">{line.value}</span>
                 </div>
               ))}
@@ -189,35 +189,35 @@ export function OrderBill({
 
         {/* Receipt — only for a settled online payment. Empty array for COD. */}
         {receipt.length > 0 ? (
-          <div className="mt-6 break-inside-avoid rounded-lg border border-[#DCE3D4] bg-[#F4F7F0] p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#596650]">Payment receipt</p>
+          <div className="mt-6 break-inside-avoid rounded-2xl border border-[#DCE3D4] bg-[#F4F7F0] p-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#4F6146]">Payment receipt</p>
             <div className="mt-2 space-y-1">
               {receipt.map((line) => (
                 <div key={line.label} className="flex items-baseline justify-between gap-3 text-xs">
-                  <span className="text-[#6B6560]">{line.label}</span>
+                  <span className="text-[#6B5F57]">{line.label}</span>
                   <span className="font-medium tabular-nums">{line.value}</span>
                 </div>
               ))}
             </div>
           </div>
         ) : isOfflinePayment(order) ? (
-          <p className="mt-6 rounded-lg bg-[#FAF7F2] p-4 text-xs leading-relaxed text-[#6B6560]">
+          <p className="mt-6 rounded-lg bg-[#FBF8F3] p-4 text-xs leading-relaxed text-[#6B5F57]">
             Payment is collected on delivery. This bill is not proof of payment — no receipt is issued for a
             cash on delivery order.
           </p>
         ) : null}
 
         {/* Sign-off */}
-        <StitchRule className="mt-8 print:mt-5" colour="#8B9A7D" />
+        <StitchRule className="mt-8 print:mt-5" colour="#7F9274" />
         <div className="mt-5 flex break-inside-avoid flex-wrap items-center justify-between gap-4">
           <div className="max-w-md">
-            <p className="font-serif text-base italic text-[#995C5C]">Thank you for shopping with us.</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-[#6B6560]">
+            <p className="font-serif text-base italic text-[#8E4337]">Thank you for shopping with us.</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-[#6B5F57]">
               Returns and size exchanges within {store.returnWindowDays} days of delivery — keep this bill and
               the tags. Questions? Write to {store.email}.
             </p>
           </div>
-          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-[#6B6560]">
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-[#6B5F57]">
             <BrandSeal size={26} />
             {store.website || store.location}
           </div>

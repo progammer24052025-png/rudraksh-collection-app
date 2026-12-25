@@ -34,12 +34,12 @@ export function BrandCarousel() {
       }));
 
   return (
-    <section className="relative border-y border-border/80 bg-secondary/20 py-14 overflow-hidden">
+    <section className="paper-grain relative overflow-hidden bg-cream py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-8 text-center">
-        <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.25em] text-primary">
+        <p className="eyebrow">
           Our Brand Collection
         </p>
-        <h2 className="mt-2 font-serif text-2xl font-medium sm:text-3xl lg:text-4xl">
+        <h2 className="mt-2 font-serif text-3xl font-medium sm:text-[2.6rem]">
           Curated for the Whole Family
         </h2>
         <p className="mt-2 text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto">
@@ -65,7 +65,7 @@ export function BrandCarousel() {
             className="group mx-4 sm:mx-6 flex flex-col items-center text-center cursor-pointer select-none"
           >
             {/* Circular Logo Container: spacious, subtle single border, maximum room for logo */}
-            <div className="relative flex h-28 w-28 sm:h-32 sm:w-32 items-center justify-center rounded-full border border-border/70 bg-white p-2 shadow-sm transition-all duration-300 ease-out group-hover:scale-105 group-hover:border-primary group-hover:shadow-md overflow-hidden">
+            <div className="relative flex h-28 w-28 sm:h-32 sm:w-32 items-center justify-center rounded-full border border-brass/30 bg-white p-2 shadow-[var(--shadow-soft)] ring-4 ring-white/60 transition-all duration-300 ease-out group-hover:scale-105 group-hover:border-brass group-hover:shadow-[var(--shadow-lift)] overflow-hidden">
               <BrandLogoBadge
                 slug={brand.slug}
                 name={brand.name}
@@ -74,7 +74,7 @@ export function BrandCarousel() {
             </div>
 
             {/* Brand Title below circle */}
-            <span className="mt-3 text-xs sm:text-sm font-medium text-foreground/90 transition-colors group-hover:text-primary">
+            <span className="mt-3 text-xs sm:text-sm font-medium text-foreground/90 transition-colors group-hover:text-bead">
               {brand.name}
             </span>
             <span className="text-[10px] sm:text-xs text-muted-foreground transition-colors group-hover:text-foreground">

@@ -671,7 +671,7 @@ function CheckoutContent() {
           contact: `+91${address.phone}`,
         },
         notes: { receipt: order.receipt },
-        theme: { color: "#8B9A7D" },
+        theme: { color: "#7F9274" },
         retry: { enabled: true },
         handler: (result: RazorpaySuccess) => {
           paid.current = true;
@@ -1047,7 +1047,7 @@ function CheckoutContent() {
             <motion.div
               initial={{ opacity: 0, x: -16 }}
               animate={{ opacity: 1, x: 0 }}
-              className="rounded-lg border border-border bg-card p-6"
+              className="rounded-2xl border border-border bg-card p-6"
             >
               <div className="mb-4 flex items-center gap-2">
                 <MapPin className="h-5 w-5 text-muted-foreground" />
@@ -1112,7 +1112,7 @@ function CheckoutContent() {
               animate={{ opacity: 1, x: 0 }}
               className="space-y-6"
             >
-              <div className="rounded-lg border border-border bg-card p-6">
+              <div className="rounded-2xl border border-border bg-card p-6">
                 <div className="mb-4 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <MapPin className="h-5 w-5 text-muted-foreground" />
@@ -1127,14 +1127,14 @@ function CheckoutContent() {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-border bg-card p-6">
+              <div className="rounded-2xl border border-border bg-card p-6">
                 <div className="mb-4 flex items-center gap-2">
                   <Banknote className="h-5 w-5 text-muted-foreground" />
                   <h2 className="font-serif text-lg font-medium">Payment Method</h2>
                 </div>
 
                 <div className="space-y-3" role="radiogroup" aria-label="Payment method">
-                  <label className={`flex cursor-pointer items-center gap-3 rounded-lg border p-4 ${
+                  <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 ${
                     paymentMethod === "cod" ? "border-primary bg-primary/5" : "border-border"
                   }`}>
                     <input type="radio" name="payment" value="cod" checked={paymentMethod === "cod"}
@@ -1149,7 +1149,7 @@ function CheckoutContent() {
                   </label>
 
                   {onlineAvailable && (
-                    <label className={`flex cursor-pointer items-center gap-3 rounded-lg border p-4 ${
+                    <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 ${
                       paymentMethod === "razorpay" ? "border-primary bg-primary/5" : "border-border"
                     }`}>
                       <input type="radio" name="payment" value="razorpay" checked={paymentMethod === "razorpay"}
@@ -1202,7 +1202,7 @@ function CheckoutContent() {
         </div>
 
         <div className="lg:col-span-1">
-          <div className="sticky top-24 rounded-lg border border-border bg-card p-6">
+          <div className="sticky top-24 rounded-2xl border border-border bg-card p-6">
             <h2 className="font-serif text-lg font-medium">Order Summary</h2>
 
             <div className="mt-4 max-h-64 space-y-3 overflow-y-auto">

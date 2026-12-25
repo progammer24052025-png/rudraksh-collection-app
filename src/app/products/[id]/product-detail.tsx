@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { flyToBag } from "@/lib/fly-to-bag";
+import { assignLine, sizeGroupFor } from "@/lib/family";
+import { FamilyPicker } from "@/components/family-picker";
 import { useRouter } from "next/navigation";
 import Image from "@/components/store-image";
 import Link from "next/link";
@@ -45,12 +48,15 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
   const [product, setProduct] = useState<Product | null>(initialProduct ?? null);
   const [related, setRelated] = useState<Product[]>([]);
   const [loading, setLoading] = useState(!initialProduct);
-  const { addItem, setProducts } = useCart();
+  const { addItem, setProducts, openBag } = useCart();
+  const galleryRef = useRef<HTMLDivElement>(null);
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [quantity, setQuantity] = useState(1);
+  // Family bag: who this piece is for, so it lands in their pocket and their size is remembered.
+  const [forPerson, setForPerson] = useState<string | null>(null);
   const [pincode, setPincode] = useState("");
   const [deliveryInfo, setDeliveryInfo] = useState<string | null>(null);
   // Which choice the shopper still has to make, shown next to that picker (not only in a toast).
@@ -75,7 +81,7 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
     return (
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-2">
-          <div className="aspect-[3/4] animate-pulse rounded-lg bg-muted" />
+          <div className="aspect-[3/4] animate-pulse rounded-[24px] bg-muted" />
           <div className="space-y-4">
             <div className="h-8 w-3/4 animate-pulse rounded bg-muted" />
             <div className="h-6 w-1/3 animate-pulse rounded bg-muted" />
@@ -132,14 +138,19 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
 
   const handleAddToCart = () => {
     if (addChosen()) {
-      toast.success("Added to cart", {
-        action: { label: "View cart", onClick: () => router.push("/cart") },
-      });
+      const chosenSize = size || "Free Size";
+      const chosenColor = activeColor || product.colors[0]?.name || "";
+      const line = `${product.id}|${chosenSize}|${chosenColor}`;
+      if (forPerson) assignLine(line, forPerson, sizeGroupFor(product));
+      flyToBag(galleryRef.current?.querySelector("img"));
+      openBag(line);
     }
   };
 
   const handleBuyNow = () => {
-    if (addChosen()) router.push("/checkout");
+    if (!addChosen()) return;
+    if (forPerson) assignLine(`${product.id}|${size || "Free Size"}|${activeColor || product.colors[0]?.name || ""}`, forPerson, sizeGroupFor(product));
+    router.push("/checkout");
   };
 
   const handleWishlist = () => {
@@ -207,9 +218,10 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
         {/* Gallery */}
         <div className="space-y-4">
           <motion.div
+            ref={galleryRef}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="relative aspect-[3/4] overflow-hidden rounded-lg bg-muted"
+            className="relative aspect-[3/4] overflow-hidden rounded-[24px] bg-muted ring-1 ring-black/[0.04]"
           >
             {product.images[selectedImage] ? (
               <Image
@@ -223,7 +235,7 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
               <div className="flex h-full items-center justify-center text-muted-foreground">No image</div>
             )}
             {percentOff > 0 && (
-              <Badge className="absolute left-4 top-4 bg-destructive text-destructive-foreground">
+              <Badge className="absolute left-4 top-4 border-0 bg-bead px-3 py-1 text-white shadow-sm">
                 {percentOff}% off
               </Badge>
             )}
@@ -238,7 +250,7 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
                 <button
                   key={idx}
                   onClick={() => setSelectedImage(idx)}
-                  className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-md border-2 transition-colors ${
+                  className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition-colors ${
                     idx === selectedImage ? "border-primary" : "border-transparent"
                   }`}
                 >
@@ -253,11 +265,11 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
         <div className="space-y-6">
           <div>
             {product.brand_name && (
-              <Link href={`/brands/${product.brand_slug}`} className="text-sm font-medium uppercase tracking-wider text-sage-ink hover:underline">
+              <Link href={`/brands/${product.brand_slug}`} className="text-[11px] font-bold uppercase tracking-[0.24em] text-brass-ink hover:text-bead">
                 {product.brand_name}
               </Link>
             )}
-            <h1 className="mt-1 font-serif text-2xl font-medium sm:text-3xl">{product.name}</h1>
+            <h1 className="mt-2 font-serif text-3xl font-medium leading-tight sm:text-[2.4rem]">{product.name}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               {hasRating(product) && (
                 <a href="#reviews-heading" className="inline-flex items-center gap-1.5 hover:underline">
@@ -269,17 +281,17 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
                 </a>
               )}
               {isBestseller(product) && (
-                <Badge className="bg-amber-500 text-white">Bestseller</Badge>
+                <Badge className="border-0 bg-brass text-white">Bestseller</Badge>
               )}
             </div>
           </div>
 
           <div className="flex items-baseline gap-3">
-            <span className="text-3xl font-semibold">{formatPrice(displayPrice)}</span>
+            <span className="font-serif text-[2.4rem] font-medium leading-none">{formatPrice(displayPrice)}</span>
             {hasDiscount && (
               <>
                 <span className="text-lg text-muted-foreground line-through">{formatPrice(product.price)}</span>
-                <Badge variant="secondary" className="text-sage-ink">
+                <Badge variant="secondary" className="border-0 bg-success/10 px-3 py-1 text-success">
                   {percentOff}% off · You save {formatPrice(savingsPerUnit(product))}
                 </Badge>
               </>
@@ -322,6 +334,16 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
             </div>
           )}
 
+          <FamilyPicker
+            sizeGroup={sizeGroupFor(product)}
+            sizes={product.sizes}
+            value={forPerson}
+            onChange={(personId, remembered) => {
+              setForPerson(personId);
+              if (remembered) setSelectedSize(remembered);
+            }}
+          />
+
           {product.sizes.length > 0 && (
             <div id="size-picker">
               <div className="mb-3 flex items-center justify-between">
@@ -340,7 +362,7 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
                       if (missingChoice === "size") setMissingChoice(null);
                     }}
                     aria-pressed={size === option}
-                    className={`min-h-11 min-w-[3.5rem] rounded-md border px-4 py-2 text-sm font-medium transition-colors ${
+                    className={`min-h-11 min-w-[3.5rem] rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
                       size === option
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border hover:border-primary"
@@ -427,7 +449,7 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
             </span>
           </p>
 
-          <div className="rounded-lg border border-border p-4">
+          <div className="rounded-2xl border border-border bg-card p-5">
             <h2 className="mb-3 text-sm font-semibold">Check Delivery</h2>
             <div className="flex gap-2">
               <Input
@@ -455,7 +477,7 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-lg border border-border p-3 text-sm font-medium transition-colors hover:bg-muted/50"
+              className="flex items-center justify-center gap-2 rounded-full border border-border bg-card p-3 text-sm font-semibold transition-colors hover:border-brass hover:bg-accent"
             >
               <MessageCircle className="h-4 w-4 text-sage-ink" />
               Have a question? Ask us on WhatsApp
@@ -502,7 +524,7 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
               <p className="text-base font-semibold">
                 {formatPrice(displayPrice)}
                 {percentOff > 0 && (
-                  <span className="ml-2 text-xs font-medium text-sage-ink">{percentOff}% off</span>
+                  <span className="ml-2 text-xs font-bold text-success">{percentOff}% off</span>
                 )}
               </p>
             </div>
