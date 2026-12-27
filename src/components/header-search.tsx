@@ -7,14 +7,12 @@ import { ArrowRight, Clock, Search, X } from "lucide-react";
 
 import Image from "@/components/store-image";
 import { fetchCategories } from "@/lib/firebase";
-import { normaliseCategory, topLevelCategories, childrenOf, buildSeedCategories } from "@/lib/categories";
+import { normaliseCategory, topLevelCategories, childrenOf, buildSeedCategories, parentSlugsOf } from "@/lib/categories";
 import { effectivePrice, fetchProducts, formatPrice, type Product } from "@/lib/store-data";
 import type { Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const RECENT_KEY = "rudraksh-recent-searches";
-/** What the field suggests until the real categories load. */
-const FALLBACK_HINTS = ["kurtas", "school wear", "nightwear", "jeans", "baby clothes", "innerwear", "sarees", "T-shirts"];
 
 function readRecent(): string[] {
   try {
@@ -68,7 +66,13 @@ export function HeaderSearch({ className, onNavigate }: { className?: string; on
   const boxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Load the catalogue and categories the first time the field is used.
+  // The catalogue is loaded straight away (it is cached, so this costs no
+  // database reads): the hints in the field are made from what is in stock.
+  useEffect(() => {
+    fetchProducts().then((result) => setProducts(result.products)).catch(() => setProducts([]));
+  }, []);
+
+  // Load the categories the first time the field is used.
   useEffect(() => {
     if (!focused) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -80,12 +84,40 @@ export function HeaderSearch({ className, onNavigate }: { className?: string; on
         .catch(() => setCategories(buildSeedCategories()));
   }, [focused, products, categories]);
 
+  const inStock = useMemo(() => (products ?? []).filter((product) => product.stock > 0), [products]);
+
+  // Only things the shop actually has on its shelves: the collections and
+  // brands of pieces in stock, most-stocked first. Nothing made up.
   const hints = useMemo(() => {
-    if (!categories) return FALLBACK_HINTS;
-    const roots = topLevelCategories(categories);
-    const names = roots.flatMap((root) => childrenOf(categories, root.slug)).map((category) => category.name.toLowerCase());
-    return names.length >= 4 ? [...new Set(names)].slice(0, 10) : FALLBACK_HINTS;
-  }, [categories]);
+    const counts = new Map<string, number>();
+    for (const product of inStock) {
+      for (const name of [product.category_name, product.brand_name]) {
+        const clean = name?.trim();
+        if (clean) counts.set(clean, (counts.get(clean) ?? 0) + 1);
+      }
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name).slice(0, 10);
+  }, [inStock]);
+
+  // Collections with at least one piece in stock, and the departments above them.
+  const stocked = useMemo(() => {
+    const slugs = new Set(inStock.map((product) => product.category_slug).filter((slug): slug is string => Boolean(slug)));
+    if (!categories) return slugs;
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const category of categories) {
+        if (!slugs.has(category.slug)) continue;
+        for (const parent of parentSlugsOf(category)) {
+          if (!slugs.has(parent)) {
+            slugs.add(parent);
+            grew = true;
+          }
+        }
+      }
+    }
+    return slugs;
+  }, [inStock, categories]);
 
   // Cycle the hint while the field is empty.
   useEffect(() => {
@@ -109,16 +141,18 @@ export function HeaderSearch({ className, onNavigate }: { className?: string; on
   }, [products, query]);
   const matchingCategories = useMemo(() => {
     if (!categories) return [];
+    const onShelf = categories.filter((category) => stocked.has(category.slug));
     if (!words.length) {
       const roots = topLevelCategories(categories);
       const seen = new Set<string>();
       return [...roots, ...roots.flatMap((root) => childrenOf(categories, root.slug))]
+        .filter((category) => stocked.has(category.slug))
         .filter((category) => !seen.has(category.name.toLowerCase()) && seen.add(category.name.toLowerCase()))
         .slice(0, 9);
     }
-    return categories.filter((category) => words.every((word) => category.name.toLowerCase().includes(word))).slice(0, 6);
+    return onShelf.filter((category) => words.every((word) => category.name.toLowerCase().includes(word))).slice(0, 6);
      
-  }, [categories, query]);
+  }, [categories, query, stocked]);
 
   const go = (href: string, remember?: string) => {
     if (remember) saveRecent(remember);
@@ -137,7 +171,7 @@ export function HeaderSearch({ className, onNavigate }: { className?: string; on
   const options = [...results.map((product) => `/products/${product.slug}`), ...(words.length ? ["__all"] : [])];
 
   const open = focused;
-  const placeholder = hints[hint % hints.length];
+  const placeholder = hints.length ? hints[hint % hints.length] : "";
 
   return (
     <div
@@ -193,7 +227,7 @@ export function HeaderSearch({ className, onNavigate }: { className?: string; on
           />
           {!query && (
             <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center overflow-hidden text-sm text-muted-foreground">
-              Search&nbsp;
+              {placeholder ? <>Search&nbsp;</> : "Search the shop"}
               <span key={placeholder} className="animate-in fade-in slide-in-from-bottom-2 truncate font-medium text-foreground/70 duration-500">
                 {placeholder}
               </span>
