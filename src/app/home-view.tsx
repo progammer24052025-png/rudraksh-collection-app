@@ -18,11 +18,10 @@ import { FestivalStage } from "@/components/home/festival-stage";
 import { useStore } from "@/lib/store-context";
 import { OffersBanner } from "@/components/kit/offers-banner";
 import { BrandCarousel } from "@/components/brand-carousel";
-import { ClothingRailHero, useClothItems, type RailGarment } from "@/components/ui/product-rail-gallery";
 import { useFestival } from "@/lib/festivals";
-import { MirrorLook, type MirrorPiece } from "@/components/mirror-look";
-import { subscribeBanners, isBannerLive } from "@/lib/firebase";
-import type { Banner } from "@/lib/types";
+import { ModelShowcase } from "@/components/home/model-showcase";
+import { fetchLookbook, subscribeBanners, isBannerLive } from "@/lib/firebase";
+import type { Banner, LookPhoto } from "@/lib/types";
 import type { GoogleRating } from "@/lib/server/google-rating";
 import { StarRating } from "@/components/star-rating";
 
@@ -75,74 +74,6 @@ function BannerSection() {
           href: `/products/${product.id}`,
         }))}
       />
-    </section>
-  );
-}
-
-/** The clothing rail — browse new arrivals as pieces hanging on a rack. */
-function NewOnTheRail({ products }: { products: Product[] }) {
-  // Products ticked "New arrival" in admin hang first (newest first); the rail
-  // is topped up with the latest additions only when fewer than three are ticked.
-  const newest = (a: Product, b: Product) => (b.created_at || "").localeCompare(a.created_at || "");
-  const withPhotos = products.filter((product) => product.images.length > 0);
-  const ticked = withPhotos.filter((product) => product.is_new).sort(newest);
-  const others = withPhotos.filter((product) => !product.is_new).sort(newest);
-  const ordered = ticked.length >= 3 ? ticked : [...ticked, ...others];
-  const required = new Set(ticked.map((product) => product.id));
-  const candidates: RailGarment[] = ordered
-    .slice(0, 16)
-    .map((product) => ({
-      id: product.id,
-      name: product.name,
-      description: product.brand_name ? `${product.brand_name} · ${formatPrice(effectivePrice(product))}` : formatPrice(effectivePrice(product)),
-      image: product.images[0],
-      altImages: product.images.slice(1, 3),
-      cutout: product.image_cutout ?? undefined,
-      tag: formatPrice(effectivePrice(product)),
-      href: `/products/${product.id}`,
-      details: [product.brand_name, product.category_name, product.fabric].filter((value): value is string => Boolean(value)),
-    }));
-  // More candidates than slots: pieces whose photos cannot be separated (lifestyle shots)
-  // are skipped, so everything on the rail hangs as cloth.
-  const cloth = useClothItems(candidates, 6, 2, required);
-  const festival = useFestival();
-
-  if (candidates.length === 0) return null;
-  if (!cloth.ready) {
-    return (
-      <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8" aria-busy="true">
-        <div className="boutique-wall h-[460px] animate-pulse rounded-[28px]" />
-        <span className="sr-only">Loading new arrivals</span>
-      </section>
-    );
-  }
-  if (cloth.items.length === 0) return null;
-
-  // The mirror under the rail: the same clean pieces, ready to try together.
-  const byId = new Map(products.map((product) => [product.id, product]));
-  const mirrorPieces: MirrorPiece[] = cloth.items.flatMap((item) => {
-    const product = byId.get(item.id);
-    if (!product || !item.cutout || product.stock <= 0) return [];
-    return [{ id: product.id, productId: product.id, name: product.name, image: item.cutout, price: effectivePrice(product), sizes: product.sizes, colour: product.colors[0]?.name ?? "" }];
-  });
-
-  return (
-    <section className="mx-auto max-w-7xl space-y-6 px-4 pt-10 sm:px-6 lg:px-8">
-      <ClothingRailHero
-        className="rounded-[28px] shadow-[var(--shadow-soft)] ring-1 ring-[#7a5c2e]/15"
-        hanger="wood"
-        festival={festival?.id}
-        eyebrow={festival?.eyebrow ?? "New this week"}
-        heading={festival?.heading ?? "New on the rail"}
-        caption={festival?.caption ?? "Move along the rail, or open a piece to shop it."}
-        items={cloth.items}
-        action={
-          <Button asChild size="lg" className="gap-2 px-8">
-            <Link href="/products">Shop all pieces <ArrowRight className="h-4 w-4" /></Link>
-          </Button>
-        }
-      />
-      <MirrorLook pieces={mirrorPieces} />
     </section>
   );
 }
@@ -340,7 +271,12 @@ function TrustBar({ googleRating }: { googleRating: GoogleRating | null }) {
 function HomePageContent({ googleRating }: { googleRating: GoogleRating | null }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [looks, setLooks] = useState<LookPhoto[]>([]);
   const festival = useFestival();
+
+  useEffect(() => {
+    fetchLookbook().then(setLooks).catch(() => {});
+  }, []);
 
   useEffect(() => {
     // The whole live catalogue: the window, the counter and the rail need every
@@ -360,7 +296,7 @@ function HomePageContent({ googleRating }: { googleRating: GoogleRating | null }
           {festival ? <FestivalStage festival={festival} products={products} /> : <ShopWindow products={products} loading={loading} />}
           <CounterStack products={products} />
           <BannerSection />
-          <NewOnTheRail products={products} />
+          <ModelShowcase looks={looks} products={products} />
           <BrandCarousel />
           <ShopByCategory products={products} />
           <FeaturedProducts products={products} />

@@ -213,7 +213,22 @@ export interface AdminRecord {
   created_at: string;
 }
 
+/** A photo of a model wearing the shop's clothes, and the pieces it shows. */
+export interface LookPhoto {
+  id: string;
+  image: string;
+  /** The products the model is wearing, in the order to list them. */
+  product_ids: string[];
+  caption?: string;
+  active: boolean;
+  sort: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface StoreSettings {
+  /** Model photos ("Worn by real people"), kept here so no new rules are needed. */
+  lookbook?: Record<string, LookPhoto>;
   storeName?: string;
   tagline?: string;
   legalEntity?: string;

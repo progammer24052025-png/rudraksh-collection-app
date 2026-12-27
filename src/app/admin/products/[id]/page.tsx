@@ -13,7 +13,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AdminNav } from "@/components/admin-nav";
 import { ImageDropzone } from "@/components/kit/image-dropzone";
-import { RailCutoutField } from "@/components/kit/rail-cutout-field";
 import {
   getFirebaseAuth,
   readValue,
@@ -479,16 +478,6 @@ export default function AdminProductEditPage() {
               ))}
             </div>
           )}
-
-          <RailCutoutField
-            images={form.images}
-            folder={`resources/products/${
-              (brands.find((brand) => brand.id === form.brand_id)?.slug ?? "unbranded")
-            }/${form.slug || "product"}`}
-            name={form.slug || "product"}
-            value={form.image_cutout}
-            onChange={(image_cutout) => setForm({ ...form, image_cutout })}
-          />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">

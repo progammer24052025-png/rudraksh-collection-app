@@ -7,6 +7,7 @@
 import { revalidateTag } from "next/cache";
 
 import { DB_ROOT } from "@/lib/server/rtdb-admin";
+import { safeProduct } from "@/lib/colour-photos";
 import type { Product, StoreSettings } from "@/lib/types";
 
 const REVALIDATE_SECONDS = 300;
@@ -43,17 +44,17 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     `orderBy=${encodeURIComponent('"slug"')}&equalTo=${encodeURIComponent(JSON.stringify(key))}&limitToFirst=1`,
   );
   const entry = matches ? Object.entries(matches)[0] : undefined;
-  if (entry) return { ...entry[1], id: entry[1].id || entry[0] };
+  if (entry) return safeProduct({ ...entry[1], id: entry[1].id || entry[0] });
 
   const byKey = await get<Product>(`products/${key}`);
-  return byKey ? { ...byKey, id: byKey.id || key } : null;
+  return byKey ? safeProduct({ ...byKey, id: byKey.id || key }) : null;
 }
 
 /** Every active product, for the sitemap. */
 export async function getActiveProducts(): Promise<Product[]> {
   const all = (await get<Record<string, Product>>("products")) ?? {};
   return Object.entries(all)
-    .map(([id, product]) => ({ ...product, id: product.id || id }))
+    .map(([id, product]) => safeProduct({ ...product, id: product.id || id }))
     .filter((product) => product && product.status === "active" && product.slug);
 }
 

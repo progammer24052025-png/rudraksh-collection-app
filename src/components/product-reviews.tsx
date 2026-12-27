@@ -24,7 +24,11 @@ const formatDate = (iso: string) => {
  * delivered can write one — the server enforces that — so every review shown
  * carries a "Verified buyer" mark that is actually true.
  */
-export function ProductReviews({ productId }: { productId: string }) {
+/**
+ * `beside`: shown in the half-width column under the photos on computers, so
+ * the summary stacks above the reviews instead of sitting next to them.
+ */
+export function ProductReviews({ productId, beside = false }: { productId: string; beside?: boolean }) {
   const { user } = useAuth();
   const [reviews, setReviews] = useState<Review[] | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -121,12 +125,12 @@ export function ProductReviews({ productId }: { productId: string }) {
   };
 
   return (
-    <section className="mt-16" aria-labelledby="reviews-heading">
+    <section className={beside ? "mt-8 lg:mt-4" : "mt-16"} aria-labelledby="reviews-heading">
       <h2 id="reviews-heading" className="font-serif text-2xl font-medium">
         Customer reviews
       </h2>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[280px_1fr]">
+      <div className={beside ? "mt-6 grid gap-6 xl:grid-cols-[220px_1fr]" : "mt-6 grid gap-8 lg:grid-cols-[280px_1fr]"}>
         <div>
           {summary.total > 0 ? (
             <>

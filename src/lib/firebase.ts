@@ -47,11 +47,13 @@ import {
   type Database,
 } from "firebase/database";
 
+import { safeProduct } from "@/lib/colour-photos";
 import type {
   ActivityEvent,
   Address,
   AdminRecord,
   Banner,
+  LookPhoto,
   Brand,
   Category,
   ContactMessage,
@@ -456,7 +458,7 @@ const toList = <T>(map: EntityMap<T> | null): T[] =>
 export const subscribeProducts = (
   callback: (products: Product[]) => void,
   onError?: (error: unknown) => void,
-) => subscribeValue<EntityMap<Product>>(["products"], (value) => callback(toList<Product>(value)), onError);
+) => subscribeValue<EntityMap<Product>>(["products"], (value) => callback(toList<Product>(value).map((product) => safeProduct(product, { fallbackPhotos: false }))), onError);
 
 export const subscribeBrands = (callback: (brands: Brand[]) => void) =>
   subscribeValue<EntityMap<Brand>>(["brands"], (value) =>
@@ -581,7 +583,8 @@ export const subscribeCategories = (callback: (categories: Category[]) => void) 
     ),
   );
 
-export const fetchProducts = async (): Promise<Product[]> => toList<Product>(await readValue(["products"]));
+export const fetchProducts = async (): Promise<Product[]> =>
+  toList<Product>(await readValue(["products"])).map((product) => safeProduct(product));
 
 export const fetchCategories = async (): Promise<Category[]> =>
   toList<Category>(await readValue(["categories"])).sort(
@@ -645,14 +648,14 @@ export const fetchProductBySlug = async (slug: string): Promise<Product | null> 
   try {
     const snapshot = await getQuery(rtdbRef("products"), orderByChild("slug"), equalTo(key));
     const [first] = toList<Product>(snapshot.val() as EntityMap<Product> | null);
-    if (first) return first;
+    if (first) return safeProduct(first);
   } catch (error) {
     console.warn("Indexed product lookup failed, falling back to a scan:", error);
   }
 
   // Records keyed by something other than the slug still resolve by id.
   const byKey = await readValue<Product>(["products", key]);
-  if (byKey) return { ...byKey, id: byKey.id || key } as Product;
+  if (byKey) return safeProduct({ ...byKey, id: byKey.id || key });
 
   const products = await fetchProducts();
   return products.find((product) => product.slug === key || product.id === key) ?? null;
@@ -1030,8 +1033,47 @@ export const subscribeSettings = (callback: (settings: StoreSettings | null) => 
 export const readSettings = () => readValue<StoreSettings>(["settings"]);
 
 export async function saveSettings(settings: StoreSettings): Promise<void> {
-  await updateValue(["settings"], { ...settings, updated_at: new Date().toISOString() });
+  // Model photos are saved on their own page; a settings form holding an old
+  // copy must never write it back over newer ones.
+  const { lookbook: _lookbook, ...rest } = settings;
+  void _lookbook;
+  await updateValue(["settings"], { ...rest, updated_at: new Date().toISOString() });
 }
+
+// ── Model photos (lookbook) ────────────────────────────────
+const sortLooks = (list: LookPhoto[]) =>
+  list
+    .map((look) => ({ ...look, product_ids: Array.isArray(look.product_ids) ? look.product_ids : [] }))
+    .filter((look) => typeof look.image === "string" && look.image)
+    .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || (b.created_at ?? "").localeCompare(a.created_at ?? ""));
+
+export const subscribeLookbook = (callback: (looks: LookPhoto[]) => void) =>
+  subscribeValue<EntityMap<LookPhoto>>(["settings", "lookbook"], (value) => callback(sortLooks(toList<LookPhoto>(value))));
+
+/** The live model photos, for the shop. */
+export async function fetchLookbook(): Promise<LookPhoto[]> {
+  // Developer preview only: sample looks kept in this browser tab, so the
+  // showcase can be checked without writing test photos to the live shop.
+  if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
+    try {
+      const demo = JSON.parse(sessionStorage.getItem("rc-demo-looks") || "null");
+      if (Array.isArray(demo)) return demo as LookPhoto[];
+    } catch {
+      // ignore
+    }
+  }
+  const looks = sortLooks(toList<LookPhoto>(await readValue<EntityMap<LookPhoto>>(["settings", "lookbook"])));
+  return looks.filter((look) => look.active !== false);
+}
+
+export async function saveLook(look: Omit<LookPhoto, "id"> & { id?: string }): Promise<string> {
+  const now = new Date().toISOString();
+  const id = look.id?.trim() || `look-${Date.now().toString(36)}`;
+  await writeValue(["settings", "lookbook", id], { ...look, id, created_at: look.created_at ?? now, updated_at: now });
+  return id;
+}
+
+export const deleteLook = (id: string) => removeValue(["settings", "lookbook", id]);
 
 /**
  * Sends the contact form through /api/contact, which checks and throttles it

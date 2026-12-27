@@ -7,12 +7,13 @@ import { FamilyPicker } from "@/components/family-picker";
 import { useRouter } from "next/navigation";
 import Image from "@/components/store-image";
 import Link from "next/link";
-import { Heart, MessageCircle, Minus, Plus, Check, Truck, Zap } from "lucide-react";
+import { Heart, MessageCircle, Minus, Plus, Check, Share2, Truck, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { PageBreadcrumb } from "@/components/kit/page-breadcrumb";
-import { ClothingRailHero, useClothItems, type RailGarment } from "@/components/ui/product-rail-gallery";
+import { ProductCard } from "@/components/product-card";
+import { fetchLookbook } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -49,6 +50,8 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
   // search engines and link previews read, and shoppers do not wait on a skeleton.
   const [product, setProduct] = useState<Product | null>(initialProduct ?? null);
   const [related, setRelated] = useState<Product[]>([]);
+  // Model photos (Admin → Model photos) that show this piece.
+  const [modelPhotos, setModelPhotos] = useState<string[]>([]);
   const [loading, setLoading] = useState(!initialProduct);
   const { addItem, setProducts, openBag } = useCart();
   const galleryRef = useRef<HTMLDivElement>(null);
@@ -82,7 +85,10 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
       if (p) {
         setProducts([p]);
         rememberViewed(p.id);
-        fetchProducts({ category: p.category_slug || "", limit: 4 }).then(r => {
+        fetchLookbook()
+          .then((looks) => setModelPhotos(looks.filter((look) => look.product_ids.includes(p.id)).map((look) => look.image)))
+          .catch(() => {});
+        fetchProducts({ category: p.category_slug || "", limit: 5 }).then(r => {
           setRelated(r.products.filter(x => x.id !== p.id).slice(0, 4));
         }).catch(() => {});
       }
@@ -128,7 +134,9 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
   // A single size or colour needs no decision, so it is taken as chosen.
   const size = selectedSize || (product.sizes.length === 1 ? product.sizes[0] : "");
   const activeColor = selectedColor || (product.colors.length === 1 ? product.colors[0].name : "");
-  const photos = photosFor(product, activeColor);
+  // The colour's own photos first, then the model photos that show this piece.
+  const own = photosFor(product, activeColor);
+  const photos = [...own, ...modelPhotos.filter((image) => !own.includes(image))];
   const activeHex = colourNamed(product, activeColor)?.hex ?? "#B08D57";
 
   const chooseColour = (name: string, swatch: HTMLElement) => {
@@ -184,6 +192,31 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
     router.push("/checkout");
   };
 
+  // Share: the phone's own share sheet (WhatsApp, Instagram…) where there is
+  // one, otherwise the link is copied. The link opens in the chosen colour.
+  const handleShare = async () => {
+    // Always the live shop's address, even when testing on a computer.
+    const here = new URL(window.location.href);
+    const live = /^(localhost|127\.0\.0\.1)$/.test(here.hostname) ? "https://rudraksh-collection-app-beta.vercel.app" : here.origin;
+    const url = `${live}${here.pathname}${here.search}`;
+    const price = formatPrice(effectivePrice(product));
+    const text = `${product.name} at ${storeConfig.name}, ${price}`;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: product.name, text, url });
+        return;
+      } catch (error) {
+        if ((error as Error)?.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied", { description: "Paste it in WhatsApp or anywhere to share." });
+    } catch {
+      window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`, "_blank", "noopener,noreferrer");
+    }
+  };
+
   const handleWishlist = () => {
     wishlist.toggle(product.id);
     toast.success(saved ? "Removed from wishlist" : "Saved to wishlist");
@@ -218,20 +251,6 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
       )}`
     : null;
 
-  const railItems: RailGarment[] = related
-    .filter((p) => p.images.length > 0)
-    .map((p) => ({
-      id: p.id,
-      name: p.name,
-      description: p.brand_name ? `${p.brand_name} · ${formatPrice(p.sale_price ?? p.price)}` : formatPrice(p.sale_price ?? p.price),
-      image: p.images[0],
-      altImages: p.images.slice(1, 3),
-      cutout: p.image_cutout ?? undefined,
-      tag: formatPrice(p.sale_price ?? p.price),
-      href: `/products/${p.id}`,
-      details: [p.brand_name, p.category_name, p.fabric].filter((value): value is string => Boolean(value)),
-    }));
-
   return (
     <div className="mx-auto max-w-7xl px-4 pb-28 pt-8 sm:px-6 lg:px-8 lg:pb-8">
       <PageBreadcrumb
@@ -245,9 +264,11 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
         className="-mt-2"
       />
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      {/* Computers: photos top left, details down the right, and the reviews
+          fill the space under the photos. Phones: photos, details, reviews. */}
+      <div className="grid gap-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
         {/* Gallery */}
-        <div className="space-y-4">
+        <div className="space-y-4 lg:col-start-1 lg:row-start-1">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <ColourGallery
             ref={galleryRef}
@@ -286,7 +307,7 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
         </div>
 
         {/* Details */}
-        <div className="space-y-6">
+        <div className="space-y-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <div>
             {product.brand_name && (
               <Link href={`/brands/${product.brand_slug}`} className="text-[11px] font-bold uppercase tracking-[0.24em] text-brass-ink hover:text-bead">
@@ -449,6 +470,9 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
               >
                 <Heart className={`h-5 w-5 ${saved ? "fill-rose text-rose-ink" : ""}`} />
               </Button>
+              <Button size="lg" variant="outline" onClick={handleShare} aria-label="Share this product" title="Share">
+                <Share2 className="h-5 w-5" />
+              </Button>
             </div>
           ) : (
             <div className="space-y-3">
@@ -462,6 +486,9 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
                   aria-pressed={saved}
                 >
                   <Heart className={`h-5 w-5 ${saved ? "fill-rose text-rose-ink" : ""}`} />
+                </Button>
+                <Button size="lg" variant="outline" onClick={handleShare} aria-label="Share this product" title="Share">
+                  <Share2 className="h-5 w-5" />
                 </Button>
               </div>
               <NotifyWhenBack productId={product.id} />
@@ -533,11 +560,13 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
             </TabsContent>
           </Tabs>
         </div>
+
+        <div className="-mt-8 lg:col-start-1 lg:row-start-2 lg:mt-0">
+          <ProductReviews productId={product.id} beside />
+        </div>
       </div>
 
-      <ProductReviews productId={product.id} />
-
-      {related.length > 0 && <RelatedRail items={railItems} />}
+      {related.length > 0 && <RelatedProducts items={related} />}
 
       <RecentlyViewed excludeIds={[product.id]} />
 
@@ -565,24 +594,24 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
   );
 }
 
-/** "You may also like", hung as cloth: pieces whose photos will not separate are left off. */
-function RelatedRail({ items }: { items: RailGarment[] }) {
-  const cloth = useClothItems(items, 4, 2);
-  if (!cloth.ready || cloth.items.length === 0) return null;
+/** "You may also like": pieces from the same collection, as ordinary cards. */
+function RelatedProducts({ items }: { items: Product[] }) {
   return (
-    <section className="mt-16">
-      <ClothingRailHero
-        hanger="wood"
-        eyebrow="From the same rail"
-        heading="You may also like"
-        caption="Move along the rail, or open a piece to shop it."
-        items={cloth.items}
-        action={
-          <Button asChild variant="outline">
-            <Link href="/products">Shop all pieces</Link>
-          </Button>
-        }
-      />
+    <section className="mt-16" aria-labelledby="related-heading">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-brass-ink">From the same collection</p>
+          <h2 id="related-heading" className="mt-2 font-serif text-2xl font-medium sm:text-3xl">You may also like</h2>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/products">Shop all pieces</Link>
+        </Button>
+      </div>
+      <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+        {items.map((item, index) => (
+          <ProductCard key={item.id} product={item} index={index} />
+        ))}
+      </div>
     </section>
   );
 }
