@@ -7,7 +7,7 @@ import { ArrowRight, Clock, Search, X } from "lucide-react";
 
 import Image from "@/components/store-image";
 import { fetchCategories } from "@/lib/firebase";
-import { normaliseCategory, topLevelCategories, childrenOf, buildSeedCategories, parentSlugsOf } from "@/lib/categories";
+import { normaliseCategory, topLevelCategories, childrenOf, buildSeedCategories } from "@/lib/categories";
 import { effectivePrice, fetchProducts, formatPrice, type Product } from "@/lib/store-data";
 import type { Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -86,38 +86,39 @@ export function HeaderSearch({ className, onNavigate }: { className?: string; on
 
   const inStock = useMemo(() => (products ?? []).filter((product) => product.stock > 0), [products]);
 
-  // Only things the shop actually has on its shelves: the collections and
-  // brands of pieces in stock, most-stocked first. Nothing made up.
+  // The words cycling in the field: real pieces in stock (newest first, in
+  // plain words like "cotton pant"), taking turns with the brands on the
+  // shelves. Nothing made up, and nothing the shop does not have.
   const hints = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const product of inStock) {
-      for (const name of [product.category_name, product.brand_name]) {
-        const clean = name?.trim();
-        if (clean) counts.set(clean, (counts.get(clean) ?? 0) + 1);
+    const shop = "rudraksh";
+    const pieces: string[] = [];
+    const brands: string[] = [];
+    const seen = new Set<string>();
+    const add = (list: string[], text: string | undefined) => {
+      const clean = text?.replace(/\s+/g, " ").trim();
+      if (!clean || clean.length > 26 || clean.toLowerCase().includes(shop) || seen.has(clean.toLowerCase())) return;
+      seen.add(clean.toLowerCase());
+      list.push(clean);
+    };
+    const newest = [...inStock].sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
+    for (const product of newest) {
+      // Drop a leading brand name from the piece's name: "Amul Macho gents underwear" → "gents underwear".
+      let name = product.name;
+      const brand = product.brand_name?.trim();
+      for (const word of [brand, ...(brand?.split(/\s+/) ?? [])]) {
+        if (word && name.toLowerCase().startsWith(word.toLowerCase() + " ")) name = name.slice(word.length + 1);
       }
+      add(pieces, name.toLowerCase());
+      add(brands, brand);
     }
-    return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name).slice(0, 10);
+    const mixed: string[] = [];
+    for (let i = 0; mixed.length < 10 && (i < pieces.length || i < brands.length); i++) {
+      if (pieces[i]) mixed.push(pieces[i]);
+      if (brands[i] && i % 2 === 0) mixed.push(brands[i]);
+    }
+    return mixed.slice(0, 10);
   }, [inStock]);
 
-  // Collections with at least one piece in stock, and the departments above them.
-  const stocked = useMemo(() => {
-    const slugs = new Set(inStock.map((product) => product.category_slug).filter((slug): slug is string => Boolean(slug)));
-    if (!categories) return slugs;
-    let grew = true;
-    while (grew) {
-      grew = false;
-      for (const category of categories) {
-        if (!slugs.has(category.slug)) continue;
-        for (const parent of parentSlugsOf(category)) {
-          if (!slugs.has(parent)) {
-            slugs.add(parent);
-            grew = true;
-          }
-        }
-      }
-    }
-    return slugs;
-  }, [inStock, categories]);
 
   // Cycle the hint while the field is empty.
   useEffect(() => {
@@ -141,18 +142,16 @@ export function HeaderSearch({ className, onNavigate }: { className?: string; on
   }, [products, query]);
   const matchingCategories = useMemo(() => {
     if (!categories) return [];
-    const onShelf = categories.filter((category) => stocked.has(category.slug));
     if (!words.length) {
       const roots = topLevelCategories(categories);
       const seen = new Set<string>();
       return [...roots, ...roots.flatMap((root) => childrenOf(categories, root.slug))]
-        .filter((category) => stocked.has(category.slug))
         .filter((category) => !seen.has(category.name.toLowerCase()) && seen.add(category.name.toLowerCase()))
         .slice(0, 9);
     }
-    return onShelf.filter((category) => words.every((word) => category.name.toLowerCase().includes(word))).slice(0, 6);
+    return categories.filter((category) => words.every((word) => category.name.toLowerCase().includes(word))).slice(0, 6);
      
-  }, [categories, query, stocked]);
+  }, [categories, query]);
 
   const go = (href: string, remember?: string) => {
     if (remember) saveRecent(remember);
