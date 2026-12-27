@@ -1,5 +1,6 @@
 "use client";
 
+import { coverFor } from "@/lib/colour-photos";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, X } from "lucide-react";
@@ -223,7 +224,7 @@ function BagLine({ item, index }: { item: CartItem; index: number }) {
         style={{ transform: fresh ? undefined : `rotate(${tilt}deg)` }}
       >
         <Link href={`/products/${product.slug}`} onClick={closeBag} className="relative h-[76px] w-[62px] shrink-0 overflow-hidden rounded-lg bg-muted">
-          {product.images[0] ? <Image src={product.images[0]} alt={product.name} fill sizes="62px" className="object-cover" /> : null}
+          {coverFor(product, item.color) ? <Image src={coverFor(product, item.color)} alt={product.name} fill sizes="62px" className="object-cover" /> : null}
         </Link>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-start justify-between gap-2">

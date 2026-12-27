@@ -50,6 +50,8 @@ export interface Category {
 export interface ProductColor {
   name: string;
   hex: string;
+  /** Photos of the piece in this colour; the product's own photos are used when empty. */
+  images?: string[];
 }
 
 export interface Product {

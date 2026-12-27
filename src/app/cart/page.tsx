@@ -1,5 +1,6 @@
 "use client";
 
+import { coverFor } from "@/lib/colour-photos";
 import Link from "next/link";
 import Image from "@/components/store-image";
 import { Trash2, Minus, Plus, ShoppingBag, ArrowRight } from "lucide-react";
@@ -147,8 +148,8 @@ function CartContent() {
                 >
                   <Link href={`/products/${product.slug}`} className="shrink-0">
                     <div className="relative h-28 w-24 overflow-hidden rounded-md bg-muted sm:h-32 sm:w-28">
-                      {product.images[0] && (
-                        <Image src={product.images[0]} alt={product.name} fill className="object-cover" />
+                      {coverFor(product, item.color) && (
+                        <Image src={coverFor(product, item.color)} alt={product.name} fill className="object-cover" />
                       )}
                     </div>
                   </Link>

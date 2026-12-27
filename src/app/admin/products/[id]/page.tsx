@@ -443,6 +443,43 @@ export default function AdminProductEditPage() {
             />
           </div>
 
+          {form.colors.length > 0 && (
+            <div className="space-y-3 rounded-xl border border-border p-4">
+              <div>
+                <Label>Photos for each colour (optional)</Label>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Add a photo of the piece in each colour. When a shopper taps that colour, the picture changes to it with a dye effect.
+                  A colour without photos shows the product images above.
+                </p>
+              </div>
+              {form.colors.map((color, index) => (
+                <div key={color.name} className="space-y-2 border-t border-border pt-3 first:border-t-0 first:pt-0">
+                  <p className="flex items-center gap-2 text-sm font-medium">
+                    <span className="h-4 w-4 rounded-full border" style={{ backgroundColor: color.hex }} />
+                    {color.name}
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {(color.images ?? []).length ? `${(color.images ?? []).length} photo${(color.images ?? []).length === 1 ? "" : "s"}` : "uses the product images"}
+                    </span>
+                  </p>
+                  <ImageDropzone
+                    value={color.images ?? []}
+                    onChange={(images) =>
+                      setForm((current) => ({
+                        ...current,
+                        colors: current.colors.map((item, at) => (at === index ? { ...item, images } : item)),
+                      }))
+                    }
+                    folder={`resources/products/${
+                      (brands.find((brand) => brand.id === form.brand_id)?.slug ?? "unbranded")
+                    }/${form.slug || "product"}`}
+                    name={`${form.slug || "product"}-${color.name}`}
+                    max={4}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
           <RailCutoutField
             images={form.images}
             folder={`resources/products/${

@@ -1,5 +1,6 @@
 "use client";
 
+import { coverFor } from "@/lib/colour-photos";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { EmailCodeSignIn } from "@/components/email-code-sign-in";
 import Link from "next/link";
@@ -497,7 +498,7 @@ function CheckoutContent() {
             product && typeof product.sale_price === "number" && product.sale_price > 0
               ? product.sale_price
               : product?.price ?? 0,
-          image: product?.images?.[0] || "",
+          image: product ? coverFor(product, item.color) : "",
         };
       });
 
@@ -740,7 +741,7 @@ function CheckoutContent() {
             color: i.color,
             quantity: i.quantity,
             price: prod?.sale_price && prod.sale_price > 0 ? prod.sale_price : prod?.price ?? 0,
-            image: prod?.images?.[0] || "",
+            image: prod ? coverFor(prod, i.color) : "",
           };
         });
 
@@ -1213,8 +1214,8 @@ function CheckoutContent() {
                 return (
                   <div key={`${item.productId}-${item.size}`} className="flex gap-3">
                     <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-md bg-muted">
-                      {product.images[0] && (
-                        <Image src={product.images[0]} alt={product.name} fill className="object-cover" />
+                      {coverFor(product, item.color) && (
+                        <Image src={coverFor(product, item.color)} alt={product.name} fill className="object-cover" />
                       )}
                     </div>
                     <div className="flex-1">

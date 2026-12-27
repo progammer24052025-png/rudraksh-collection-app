@@ -6,6 +6,7 @@
  * always the amount the order records. Nothing the browser sends about money is
  * trusted.
  */
+import { coverFor } from "@/lib/colour-photos";
 import {
   computeTotals,
   effectivePrice,
@@ -165,7 +166,7 @@ export async function priceCart(
       color: item.color ?? "",
       quantity,
       price,
-      image: product.images?.[0] ?? "",
+      image: coverFor({ images: product.images ?? [], colors: product.colors }, item.color),
     });
   }
 

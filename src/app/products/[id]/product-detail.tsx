@@ -38,6 +38,8 @@ import { RecentlyViewed, rememberViewed } from "@/components/recently-viewed";
 import { StarRating } from "@/components/star-rating";
 import { NotifyWhenBack } from "@/components/notify-when-back";
 import { toast } from "sonner";
+import { ColourGallery, type DyeOrigin } from "@/components/colour-gallery";
+import { colourNamed, photosFor } from "@/lib/colour-photos";
 
 function ProductDetailContent({ slug, initialProduct }: { slug: string; initialProduct?: Product | null }) {
   const storeConfig = useStore();
@@ -54,6 +56,8 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
+  // Where the tapped swatch sits relative to the photo, so the new colour soaks out from it.
+  const [dyeOrigin, setDyeOrigin] = useState<DyeOrigin | null>(null);
   const [quantity, setQuantity] = useState(1);
   // Family bag: who this piece is for, so it lands in their pocket and their size is remembered.
   const [forPerson, setForPerson] = useState<string | null>(null);
@@ -61,6 +65,15 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
   const [deliveryInfo, setDeliveryInfo] = useState<string | null>(null);
   // Which choice the shopper still has to make, shown next to that picker (not only in a toast).
   const [missingChoice, setMissingChoice] = useState<"size" | "color" | null>(null);
+
+  // A shared link can open the page in a colour: /products/…?color=Maroon
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("color");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (wanted && product) setSelectedColor(colourNamed(product, wanted)?.name ?? "");
+    // Only on first arrival; later choices are the shopper's own.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.id]);
 
   useEffect(() => {
     if (!initialProduct) setLoading(true);
@@ -115,6 +128,24 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
   // A single size or colour needs no decision, so it is taken as chosen.
   const size = selectedSize || (product.sizes.length === 1 ? product.sizes[0] : "");
   const activeColor = selectedColor || (product.colors.length === 1 ? product.colors[0].name : "");
+  const photos = photosFor(product, activeColor);
+  const activeHex = colourNamed(product, activeColor)?.hex ?? "#B08D57";
+
+  const chooseColour = (name: string, swatch: HTMLElement) => {
+    const frame = galleryRef.current?.getBoundingClientRect();
+    const dot = swatch.getBoundingClientRect();
+    if (frame) {
+      // The swatch's centre, pulled onto the photo's nearest edge when it sits outside it.
+      const x = Math.min(Math.max(dot.left + dot.width / 2 - frame.left, 0), frame.width);
+      const y = Math.min(Math.max(dot.top + dot.height / 2 - frame.top, 0), frame.height);
+      setDyeOrigin({ x, y });
+    }
+    setSelectedColor(name);
+    setSelectedImage(0);
+    const url = new URL(window.location.href);
+    url.searchParams.set("color", name);
+    window.history.replaceState(window.history.state, "", url);
+  };
 
   /** Puts the chosen variant in the bag. Returns false when a choice is missing. */
   const addChosen = (): boolean => {
@@ -217,23 +248,15 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
       <div className="grid gap-8 lg:grid-cols-2">
         {/* Gallery */}
         <div className="space-y-4">
-          <motion.div
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <ColourGallery
             ref={galleryRef}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="relative aspect-[3/4] overflow-hidden rounded-[24px] bg-muted ring-1 ring-black/[0.04]"
+            src={photos[selectedImage] ?? photos[0]}
+            alt={activeColor ? `${product.name} in ${activeColor}` : product.name}
+            colourKey={activeColor}
+            hex={activeHex}
+            origin={dyeOrigin}
           >
-            {product.images[selectedImage] ? (
-              <Image
-                src={product.images[selectedImage]}
-                alt={product.name}
-                fill
-                className="object-cover"
-                priority
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center text-muted-foreground">No image</div>
-            )}
             {percentOff > 0 && (
               <Badge className="absolute left-4 top-4 border-0 bg-bead px-3 py-1 text-white shadow-sm">
                 {percentOff}% off
@@ -242,11 +265,12 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
             {product.is_sample && (
               <Badge variant="outline" className="absolute right-4 top-4 bg-background/80 backdrop-blur">Sample</Badge>
             )}
+          </ColourGallery>
           </motion.div>
 
-          {product.images.length > 1 && (
+          {photos.length > 1 && (
             <div className="flex gap-3 overflow-x-auto pb-2 hide-scrollbar">
-              {product.images.map((img, idx) => (
+              {photos.map((img, idx) => (
                 <button
                   key={idx}
                   onClick={() => setSelectedImage(idx)}
@@ -314,7 +338,9 @@ function ProductDetailContent({ slug, initialProduct }: { slug: string; initialP
                 {product.colors.map((color) => (
                   <button
                     key={color.name}
-                    onClick={() => setSelectedColor(color.name)}
+                    onClick={(event) => chooseColour(color.name, event.currentTarget)}
+                    aria-label={color.name}
+                    aria-pressed={activeColor === color.name}
                     className={`relative h-10 w-10 rounded-full border-2 transition-all ${
                       activeColor === color.name ? "border-primary ring-2 ring-primary/20" : "border-border"
                     }`}
