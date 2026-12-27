@@ -1242,6 +1242,24 @@ export const emptyProfile = (user: User): UserProfile => ({
 export const subscribeProfile = (uid: string, callback: (profile: UserProfile | null) => void) =>
   subscribeValue<UserProfile>(["users", uid], callback);
 
+/**
+ * True only just after the customer actually signed in (Firebase stamps
+ * lastSignInTime then; a restored session keeps the old time), and only once
+ * per sign-in in this browser.
+ */
+function isFreshSignIn(user: User): boolean {
+  const at = Date.parse(user.metadata?.lastSignInTime ?? "");
+  if (!Number.isFinite(at) || Date.now() - at > 3 * 60_000) return false;
+  try {
+    const key = `rc-sign-in-alert:${user.uid}`;
+    if (localStorage.getItem(key) === String(at)) return false;
+    localStorage.setItem(key, String(at));
+  } catch {
+    // Storage off: the server's own duplicate check still applies.
+  }
+  return true;
+}
+
 export async function ensureProfile(user: User): Promise<UserProfile> {
   const existing = await readValue<UserProfile>(["users", user.uid]);
   if (existing) {
@@ -1251,8 +1269,12 @@ export async function ensureProfile(user: User): Promise<UserProfile> {
     if (!existing.displayName && user.displayName) patch.displayName = user.displayName;
     if (!existing.photoURL && user.photoURL) patch.photoURL = user.photoURL;
     if (Object.keys(patch).length > 1) await updateValue(["users", user.uid], patch);
-    // Returning user — send a login alert on every sign-in.
-    void requestEmail({ kind: "login_alert", method: user.providerData?.[0]?.providerId ?? "unknown" });
+    // Returning user: alert them only for a real sign-in. Firebase also runs
+    // this every time a signed-in customer simply opens the site (the session
+    // is restored), and that must not send "new sign-in" mail on each visit.
+    if (isFreshSignIn(user)) {
+      void requestEmail({ kind: "login_alert", method: user.providerData?.[0]?.providerId ?? "unknown" });
+    }
     return { ...existing, ...patch } as UserProfile;
   }
   const profile = emptyProfile(user);
