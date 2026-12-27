@@ -516,3 +516,18 @@ html[data-festival="uttarayan"] .brass-rule {
   .kite-fly, .kite-tail, .kite-manja, .sky-drift { animation: none; }
   .sky-cross { display: none; }
 }
+
+/* Uttarayan launch: the sky covers the page from the first paint until the
+   intro takes over (see uttarayan-launch.tsx). It clears itself after 4.5s in
+   case the script never runs, so the shop is never hidden for good. */
+html[data-launch]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 199;
+  pointer-events: none;
+  background: #b3d8f2;
+  animation: rc-launch-cover 0.3s ease 4.5s forwards;
+}
+html[data-launch="evening"]::after { background: #0d1736; }
+@keyframes rc-launch-cover { to { opacity: 0; visibility: hidden; } }

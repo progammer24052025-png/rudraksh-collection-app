@@ -4,6 +4,8 @@ import { Fraunces, Manrope } from "next/font/google";
 import { Toaster } from "sonner";
 import { FESTIVAL_BOOT_SCRIPT } from "@/lib/festivals";
 import { FestivalSky } from "@/components/festival-sky";
+import { UttarayanLaunch } from "@/components/uttarayan-launch";
+import { LAUNCH_BOOT_SCRIPT } from "@/lib/launch";
 import { AuthProvider } from "@/lib/auth-context";
 import { CartProvider } from "@/lib/cart-context";
 import { StoreSettingsProvider } from "@/lib/store-context";
@@ -135,6 +137,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {/* Dresses the site for today's festival before the first paint (see lib/festivals). */}
         {/* eslint-disable-next-line react/no-danger */}
         <script dangerouslySetInnerHTML={{ __html: FESTIVAL_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: LAUNCH_BOOT_SCRIPT }} />
       </head>
       <body className="antialiased">
         <a
@@ -163,6 +166,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <StoreAnalytics />
         <AppUpdates />
         <FestivalSky />
+        <UttarayanLaunch />
         <Toaster position="top-center" richColors />
       </body>
     </html>
